@@ -1,0 +1,65 @@
+﻿            <div data-learning-material="1" class="mt-5 grid gap-5">
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <span class="font-mono-code text-xs font-bold text-emerald-300">MATERI 1 - DASAR MODULASI DIGITAL</span>
+                    <h2 class="mt-1 text-xl sm:text-2xl font-extrabold text-white">Mengenal ASK, FSK, dan PSK</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">Modulasi digital adalah proses mengubah deretan bit menjadi simbol dan kemudian mengatur gelombang pembawa agar informasi dapat dikirim melalui kanal komunikasi. Pada setiap interval simbol, pemancar memilih keadaan gelombang tertentu berdasarkan data yang dikirim.</p>
+                    <div class="mt-5 grid gap-3 sm:grid-cols-3">
+                        <div class="rounded-xl border border-emerald-400/25 bg-slate-950/70 p-4"><p class="text-xs font-bold text-emerald-300">1. Bit</p><p class="mt-2 text-sm text-slate-200">Data digital 0 dan 1, misalnya 10110010.</p></div>
+                        <div class="rounded-xl border border-emerald-400/25 bg-slate-950/70 p-4"><p class="text-xs font-bold text-emerald-300">2. Simbol</p><p class="mt-2 text-sm text-slate-200">Keadaan sinyal yang mewakili satu atau beberapa bit.</p></div>
+                        <div class="rounded-xl border border-emerald-400/25 bg-slate-950/70 p-4"><p class="text-xs font-bold text-emerald-300">3. Carrier</p><p class="mt-2 text-sm text-slate-200">Gelombang pembawa yang diubah amplitudo, frekuensi, atau fasenya.</p></div>
+                    </div>
+                    <div class="mt-5 rounded-xl border border-slate-700 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Tiga parameter utama gelombang</p>
+                        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-200">
+                            <li><b class="text-white">Amplitudo:</b> tinggi atau kekuatan gelombang.</li>
+                            <li><b class="text-white">Frekuensi:</b> jumlah siklus per detik, dalam Hertz.</li>
+                            <li><b class="text-white">Fase:</b> posisi awal gelombang terhadap acuan waktu.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3"><div><span class="font-mono-code text-xs font-bold text-fuchsia-300">01 - AMPLITUDE SHIFT KEYING</span><h2 class="mt-1 text-xl font-extrabold text-white">ASK</h2></div><span class="rounded-lg bg-fuchsia-500/20 px-3 py-1 text-xs font-bold text-fuchsia-200">Yang berubah: amplitudo</span></div>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">Pada ASK, informasi dibawa dengan mengubah amplitudo carrier. Model paling sederhana memakai amplitudo tinggi untuk bit 1 dan amplitudo rendah atau nol untuk bit 0.</p>
+                    <div class="mt-4 rounded-xl border border-fuchsia-400/20 bg-[#0c0627] p-3 sm:p-4"><p class="mb-2 text-xs font-bold uppercase tracking-wider text-fuchsia-300">Contoh bit ASK: 1 0 1 1 0</p><svg viewBox="0 0 760 190" role="img" aria-label="Bentuk gelombang ASK" class="w-full"><rect x="28" y="30" width="688" height="125" rx="8" fill="#08051d" stroke="#24324a"/><path d="M28 88H732 M169 25V150 M310 25V150 M451 25V150 M592 25V150" stroke="#475569" stroke-dasharray="4 5"/><path d="M28 88H732" stroke="#64748b"/><path d="M28 88 C38 50 48 50 58 88 S78 126 88 88 S108 50 118 88 S138 126 148 88 M169 88H310 M310 88 C320 50 330 50 340 88 S360 126 370 88 S390 50 400 88 S420 126 430 88 S450 50 451 88 M451 88 C461 50 471 50 481 88 S501 126 511 88 S531 50 541 88 S561 126 571 88 S591 50 592 88 M592 88H732" fill="none" stroke="#e879f9" stroke-width="3"/><g fill="#f5d0fe" font-size="13" font-family="monospace"><text x="98" y="18" text-anchor="middle">1</text><text x="239" y="18" text-anchor="middle">0</text><text x="380" y="18" text-anchor="middle">1</text><text x="521" y="18" text-anchor="middle">1</text><text x="662" y="18" text-anchor="middle">0</text></g><text x="380" y="178" fill="#94a3b8" font-size="11" text-anchor="middle">Amplitudo tinggi = 1, carrier diredam = 0</text></svg></div>
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2"><div class="rounded-xl border border-emerald-400/20 bg-slate-950/70 p-4"><p class="font-bold text-emerald-300">Kelebihan</p><p class="mt-2 text-sm text-slate-200">Rangkaian pemancar dan penerima relatif sederhana.</p></div><div class="rounded-xl border border-rose-400/20 bg-slate-950/70 p-4"><p class="font-bold text-rose-300">Kekurangan</p><p class="mt-2 text-sm text-slate-200">Lebih mudah terpengaruh noise yang mengubah amplitudo.</p></div></div>
+                </article>
+
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3"><div><span class="font-mono-code text-xs font-bold text-sky-300">02 - FREQUENCY SHIFT KEYING</span><h2 class="mt-1 text-xl font-extrabold text-white">FSK</h2></div><span class="rounded-lg bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-200">Yang berubah: frekuensi</span></div>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">Pada FSK, amplitudo dijaga relatif tetap, tetapi frekuensi carrier dibuat berbeda untuk bit 1 dan bit 0. Frekuensi rapat berarti lebih tinggi, sedangkan gelombang yang lebih renggang berarti lebih rendah.</p>
+                    <div class="mt-4 rounded-xl border border-sky-400/20 bg-[#0c0627] p-3 sm:p-4"><p class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-300">Contoh bit FSK: 1 0 1 1 0</p><svg viewBox="0 0 760 190" role="img" aria-label="Bentuk gelombang FSK" class="w-full"><rect x="28" y="30" width="688" height="125" rx="8" fill="#08051d" stroke="#24324a"/><path d="M28 88H732 M169 25V150 M310 25V150 M451 25V150 M592 25V150" stroke="#475569" stroke-dasharray="4 5"/><path d="M28 88 C38 48 48 48 58 88 S78 128 88 88 S108 48 118 88 S138 128 148 88 S158 48 169 88 C179 65 189 65 199 88 S219 111 229 88 S249 65 259 88 S279 111 289 88 S304 65 310 88 C320 48 330 48 340 88 S360 128 370 88 S390 48 400 88 S420 128 430 88 S445 48 451 88 C461 48 471 48 481 88 S501 128 511 88 S531 48 541 88 S561 128 571 88 S586 48 592 88 C602 65 612 65 622 88 S642 111 652 88 S672 65 682 88 S702 111 712 88 S727 65 732 88" fill="none" stroke="#38bdf8" stroke-width="3"/><g fill="#bae6fd" font-size="13" font-family="monospace"><text x="98" y="18" text-anchor="middle">1: f tinggi</text><text x="239" y="18" text-anchor="middle">0: f rendah</text><text x="380" y="18" text-anchor="middle">1: f tinggi</text><text x="521" y="18" text-anchor="middle">1: f tinggi</text><text x="662" y="18" text-anchor="middle">0: f rendah</text></g><text x="380" y="178" fill="#94a3b8" font-size="11" text-anchor="middle">Frekuensi tinggi = gelombang rapat, frekuensi rendah = gelombang renggang</text></svg></div>
+                    <p class="mt-3 text-sm text-slate-300">FSK sering dipilih ketika perubahan amplitudo mudah terganggu, tetapi penggunaan frekuensi yang berbeda memerlukan bandwidth lebih besar.</p>
+                </article>
+
+
+
+
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3"><div><span class="font-mono-code text-xs font-bold text-amber-300">03 - PHASE SHIFT KEYING</span><h2 class="mt-1 text-xl font-extrabold text-white">PSK</h2></div><span class="rounded-lg bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-200">Yang berubah: fase</span></div>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">Pada PSK, amplitudo dan frekuensi carrier dijaga tetap. Informasi ditunjukkan oleh perubahan fase. BPSK memakai dua fase, sedangkan QPSK memakai empat fase dan membawa 2 bit per simbol.</p>
+                    <div class="mt-4 rounded-xl border border-amber-400/20 bg-[#0c0627] p-3 sm:p-4"><p class="mb-2 text-xs font-bold uppercase tracking-wider text-amber-300">Contoh BPSK: bit 1 = fase 0&#x00B0;, bit 0 = fase 180&#x00B0;</p><svg viewBox="0 0 760 190" role="img" aria-label="Bentuk gelombang PSK" class="w-full"><rect x="28" y="30" width="688" height="125" rx="8" fill="#08051d" stroke="#24324a"/><path d="M28 88H732 M169 25V150 M310 25V150 M451 25V150 M592 25V150" stroke="#475569" stroke-dasharray="4 5"/><path d="M28 88 C38 48 48 48 58 88 S78 128 88 88 S108 48 118 88 S138 128 148 88 S158 48 169 88 C179 128 189 128 199 88 S219 48 229 88 S249 128 259 88 S279 48 289 88 S304 128 310 88 C320 48 330 48 340 88 S360 128 370 88 S390 48 400 88 S420 128 430 88 S445 48 451 88 C461 128 471 128 481 88 S501 48 511 88 S531 128 541 88 S561 48 571 88 S586 128 592 88 C602 48 612 48 622 88 S642 128 652 88 S672 48 682 88 S702 128 712 88 S727 48 732 88" fill="none" stroke="#fbbf24" stroke-width="3"/><g fill="#fde68a" font-size="13" font-family="monospace"><text x="98" y="18" text-anchor="middle">1: 0&#x00B0;</text><text x="239" y="18" text-anchor="middle">0: 180&#x00B0;</text><text x="380" y="18" text-anchor="middle">1: 0&#x00B0;</text><text x="521" y="18" text-anchor="middle">1: 0&#x00B0;</text><text x="662" y="18" text-anchor="middle">0: 180&#x00B0;</text></g><text x="380" y="178" fill="#94a3b8" font-size="11" text-anchor="middle">Amplitudo tetap, tetapi arah/fase gelombang berubah</text></svg></div>
+                    <div class="mt-4 rounded-xl border border-amber-400/20 bg-slate-950/70 p-4"><p class="font-bold text-amber-300">Dari PSK ke QPSK</p><p class="mt-2 text-sm text-slate-200">Jika dua bit digabung menjadi satu simbol, tersedia empat kombinasi: 00, 01, 11, dan 10. Masing-masing dipetakan ke fase berbeda dengan jarak sekitar 90&#x00B0;. Inilah alasan QPSK lebih efisien daripada BPSK dalam bit per simbol.</p></div>
+                </article>
+
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <span class="font-mono-code text-xs font-bold text-emerald-300">04 - PERBANDINGAN</span><h2 class="mt-1 text-xl font-extrabold text-white">Kapan teknik digunakan?</h2>
+                    <div class="mt-4 overflow-x-auto"><table class="w-full min-w-[620px] border-collapse text-left text-sm"><thead><tr class="border-b border-slate-600 text-slate-300"><th class="p-3">Teknik</th><th class="p-3">Parameter</th><th class="p-3">Kelebihan</th><th class="p-3">Tantangan</th></tr></thead><tbody class="text-slate-200"><tr class="border-b border-slate-800"><td class="p-3 font-bold text-fuchsia-300">ASK</td><td class="p-3">Amplitudo</td><td class="p-3">Sederhana</td><td class="p-3">Sensitif terhadap noise amplitudo</td></tr><tr class="border-b border-slate-800"><td class="p-3 font-bold text-sky-300">FSK</td><td class="p-3">Frekuensi</td><td class="p-3">Lebih tahan terhadap perubahan amplitudo</td><td class="p-3">Membutuhkan bandwidth lebih besar</td></tr><tr><td class="p-3 font-bold text-amber-300">PSK</td><td class="p-3">Fase</td><td class="p-3">Efisien terhadap bandwidth</td><td class="p-3">Perlu sinkronisasi fase</td></tr></tbody></table></div>
+                    <div class="mt-4 rounded-xl border border-slate-700 bg-slate-950/70 p-4"><p class="text-sm text-slate-200"><b class="text-white">Inti materi:</b> ASK mengubah tinggi gelombang, FSK mengubah kerapatan gelombang, dan PSK mengubah posisi/fase gelombang. Materi berikutnya membahas QPSK dan 16-QAM secara lebih mendalam.</p></div>
+                </article>
+                <div data-learning-material="1" class="mt-2 flex flex-col items-center rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-5 text-center">
+                    <p class="font-bold text-white">Siap mencoba simulasi?</p>
+                    <p class="mt-1 text-sm text-violet-200">Gunakan konsep modulasi untuk menyelesaikan misi 16-QAM.</p>
+                    <button onclick="enterGame()" class="mt-4 rounded-xl bg-gradient-to-r from-fuchsia-400 to-amber-300 px-6 py-3 text-sm font-extrabold text-slate-950 hover:brightness-110">Masuk Game -&gt;</button>
+                </div>
+            </div>
+
+
+
+
+
+
+
+
+
+

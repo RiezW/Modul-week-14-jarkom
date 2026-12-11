@@ -1,0 +1,20 @@
+﻿    <!-- HALAMAN MATERI -->
+    <section id="learning-screen" class="fixed inset-0 z-[65] hidden overflow-y-auto bg-[#070416]">
+        <div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="font-mono-code text-[10px] uppercase tracking-[.3em] text-sky-300">Orion Learning Center</p>
+                    <h1 class="mt-1 text-2xl sm:text-4xl font-extrabold text-white">Materi Modulasi Digital</h1>
+                </div>
+                <button onclick="backToHome()" class="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"><- Kembali</button>
+            </div>
+            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-violet-200">Bagian ini membahas konsep dasar QPSK, QAM, dan diagram konstelasi sebagai bekal sebelum menjalankan simulasi 16-QAM.</p>            <nav class="mt-6 grid gap-2 sm:grid-cols-3 rounded-2xl border border-fuchsia-300/25 bg-slate-950/60 p-2" aria-label="Pilih materi">
+                <button class="learning-tab rounded-xl bg-fuchsia-400 px-3 py-3 text-sm font-extrabold text-slate-950" data-material-tab="1" onclick="switchLearningMaterial('1')">Materi 1<br><span class="text-[11px] font-semibold">ASK, FSK, PSK</span></button>
+                <button class="learning-tab rounded-xl px-3 py-3 text-sm font-extrabold text-slate-300 hover:bg-slate-800" data-material-tab="2" onclick="switchLearningMaterial('2')">Materi 2<br><span class="text-[11px] font-semibold">QPSK dan 16-QAM</span></button>
+                <button class="learning-tab rounded-xl px-3 py-3 text-sm font-extrabold text-slate-300 hover:bg-slate-800" data-material-tab="3" onclick="switchLearningMaterial('3')">Materi 3<br><span class="text-[11px] font-semibold">Bit Rate vs Baud</span></button>
+            </nav>
+
+            <!-- MATERIAL_1 -->            <!-- MATERIAL_2 -->            <!-- MATERIAL_3 -->        </div>
+    </section>
+
+
