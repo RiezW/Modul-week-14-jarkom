@@ -31,6 +31,9 @@ const App: React.FC = () => {
     mountRef.current.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
+      if (!target.closest('#game-type-selector')) {
+        (window as typeof window & { closeArcadeMenu?: () => void }).closeArcadeMenu?.();
+      }
       const control = target.closest<HTMLElement>('[onclick]');
       if (!control) return;
       const action = control.getAttribute('onclick');
@@ -76,6 +79,30 @@ const App: React.FC = () => {
         }
       }
     }, true);
+    mountRef.current.addEventListener('keydown', (event) => {
+      const menu = mountRef.current?.querySelector<HTMLElement>('#arcade-menu');
+      if (event.key === 'Escape' && menu && !menu.classList.contains('hidden')) {
+        (window as typeof window & { closeArcadeMenu?: () => void }).closeArcadeMenu?.();
+        mountRef.current?.querySelector<HTMLButtonElement>('#arcade-menu-trigger')?.focus();
+      }
+    });
+    mountRef.current.addEventListener('dragstart', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.dataset.wave) event.dataTransfer?.setData('text/plain', target.dataset.wave);
+    });
+    mountRef.current.addEventListener('dragover', (event) => {
+      if ((event.target as Element | null)?.closest('[data-wave-slot]')) event.preventDefault();
+    });
+    mountRef.current.addEventListener('drop', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const slot = target.closest<HTMLElement>('[data-wave-slot]');
+      const wave = event.dataTransfer?.getData('text/plain');
+      if (slot && wave) {
+        event.preventDefault();
+        (window as typeof window & { placeWave?: (index: number, wave: string) => void }).placeWave?.(Number(slot.dataset.waveSlot), wave);
+      }
+    });
 
     void import('./app.js').then(() => {
       if (typeof window.onload === 'function') {

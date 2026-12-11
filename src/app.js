@@ -75,6 +75,7 @@
            2. STATE GAME & THREE.JS OBJECTS
         ========================================================================= */
         let scene, camera, renderer, controls, raycaster, mouse;
+        let spaceScene, spaceCamera, spacePlanet, spaceRing, spaceMoon, spaceAsteroids;
         let constLines = [];           // garis peta bintang yang bisa menyala
         let nodeMeshes = [];           // 16 clickable 3D spheres/pads
         let holoSprites = [];          // 3D sprite labels (hidden by default, shown in Mode Panitia)
@@ -84,6 +85,21 @@
 
         let moderatorMode = false;
         let currentMode = 'modulator'; // 'modulator' | 'demodulator' | 'relay' | 'noise'
+        let arcadeType = 'qam';
+        let modulationType = 'PSK';
+        let modulationBits = '';
+        let modulationSlots = Array(10).fill(null);
+        let modulationSolved = false;
+        let rateQuestionIndex = 0;
+        let rateCorrectCount = 0;
+        let rateQuestionAnswered = false;
+        const RATE_QUESTIONS = [
+            { kind: 'story', prompt: 'Sebuah pemancar 16-QAM mengirim 1000 simbol setiap detik. Berapa bit rate yang dihasilkan?', answer: 4000, unit: 'bit/s', explanation: '16-QAM membawa 4 bit per simbol, jadi 1000 × 4 = 4000 bit/s.' },
+            { kind: 'graph', prompt: 'Berdasarkan grafik, berapa bit rate sinyal tersebut?', bits: '10110010', duration: 1, answer: 8, unit: 'bit/s', explanation: 'Grafik menunjukkan 8 bit selama 1 detik, jadi bit rate-nya 8 bit/s.' },
+            { kind: 'story', prompt: 'Penerima QPSK mendapatkan data dengan bit rate 4800 bit/s. Berapa baud rate sinyal tersebut?', answer: 2400, unit: 'baud', explanation: 'QPSK membawa 2 bit per simbol, jadi 4800 ÷ 2 = 2400 baud.' },
+            { kind: 'graph', prompt: 'Berdasarkan grafik, hitung jumlah bit per detik.', bits: '110010', duration: 2, answer: 3, unit: 'bit/s', explanation: 'Grafik menunjukkan 6 bit selama 2 detik, jadi bit rate-nya 6 ÷ 2 = 3 bit/s.' },
+            { kind: 'story', prompt: 'Sebuah sensor memakai 8-PSK dan mengirim 1500 simbol per detik. Berapa bit rate sensor?', answer: 4500, unit: 'bit/s', explanation: '8-PSK membawa 3 bit per simbol, jadi 1500 × 3 = 4500 bit/s.' }
+        ];
         let score = 0;
         let combo = 0;
         let audioEnabled = true;
@@ -200,6 +216,84 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             container.appendChild(renderer.domElement);
+
+            // Separate Three.js scene for Materi 1 and 3: it reuses the QAM
+            // space aesthetic without drawing the constellation arena.
+            spaceScene = new THREE.Scene();
+            spaceScene.background = new THREE.Color(0x070416);
+            spaceCamera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 240);
+            spaceCamera.position.set(0, 0, 0);
+            spaceCamera.lookAt(0, 0, -60);
+            spaceScene.add(new THREE.AmbientLight(0xc4b5fd, 1.4));
+            const spaceLight = new THREE.PointLight(0xf0abfc, 2.2, 100);
+            spaceLight.position.set(-24, 10, -48);
+            spaceScene.add(spaceLight);
+
+            const spaceStarCount = 2200;
+            const spaceStarPositions = new Float32Array(spaceStarCount * 3);
+            const spaceStarColors = new Float32Array(spaceStarCount * 3);
+            const spacePalette = [[1, 1, 1], [.72, .66, 1], [1, .78, .42], [.42, .88, 1]];
+            for (let i = 0; i < spaceStarCount; i++) {
+                const z = -24 - Math.random() * 150;
+                const spread = Math.abs(z) * .72;
+                spaceStarPositions.set([(Math.random() * 2 - 1) * spread, (Math.random() * 2 - 1) * spread * .62, z], i * 3);
+                spaceStarColors.set(spacePalette[Math.floor(Math.random() * spacePalette.length)], i * 3);
+            }
+            const spaceStarGeometry = new THREE.BufferGeometry();
+            spaceStarGeometry.setAttribute('position', new THREE.BufferAttribute(spaceStarPositions, 3));
+            spaceStarGeometry.setAttribute('color', new THREE.BufferAttribute(spaceStarColors, 3));
+            const spaceStars = new THREE.Points(spaceStarGeometry, new THREE.PointsMaterial({ size: 1.05, vertexColors: true, sizeAttenuation: false, fog: false }));
+            spaceScene.add(spaceStars);
+
+            const nebulaCanvas = document.createElement('canvas');
+            nebulaCanvas.width = nebulaCanvas.height = 128;
+            const nebulaContext = nebulaCanvas.getContext('2d');
+            const nebulaGradient = nebulaContext.createRadialGradient(64, 64, 0, 64, 64, 64);
+            nebulaGradient.addColorStop(0, 'rgba(207, 100, 255, .7)');
+            nebulaGradient.addColorStop(.38, 'rgba(99, 65, 210, .26)');
+            nebulaGradient.addColorStop(1, 'rgba(30, 20, 90, 0)');
+            nebulaContext.fillStyle = nebulaGradient;
+            nebulaContext.fillRect(0, 0, 128, 128);
+            const nebulaTexture = new THREE.CanvasTexture(nebulaCanvas);
+            [[-27, 13, -74, 58], [28, -9, -93, 72], [3, 25, -125, 86]].forEach(([x, y, z, size], index) => {
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nebulaTexture, color: index === 1 ? 0x67e8f9 : 0xffffff, transparent: true, opacity: .48, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+                sprite.position.set(x, y, z);
+                sprite.scale.set(size, size * .72, 1);
+                spaceScene.add(sprite);
+            });
+
+            const spacePlanetCanvas = document.createElement('canvas');
+            spacePlanetCanvas.width = 8;
+            spacePlanetCanvas.height = 256;
+            const spacePlanetContext = spacePlanetCanvas.getContext('2d');
+            const spaceBands = ['#4c1d95', '#7c3aed', '#c084fc', '#f0abfc', '#fb923c', '#fbbf24', '#6d28d9'];
+            for (let y = 0; y < 256; y++) {
+                spacePlanetContext.fillStyle = spaceBands[Math.floor((y / 256) * spaceBands.length + Math.sin(y * .08) * .7 + 7) % spaceBands.length];
+                spacePlanetContext.fillRect(0, y, 8, 1);
+            }
+            spacePlanet = new THREE.Mesh(new THREE.SphereGeometry(8, 48, 32), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(spacePlanetCanvas), roughness: .88 }));
+            spacePlanet.position.set(-29, 13, -79);
+            spaceScene.add(spacePlanet);
+            spaceRing = new THREE.Mesh(new THREE.RingGeometry(10, 15, 96), new THREE.MeshBasicMaterial({ color: 0xf0abfc, transparent: true, opacity: .48, side: THREE.DoubleSide }));
+            spaceRing.position.copy(spacePlanet.position);
+            spaceRing.rotation.set(Math.PI / 2.8, .24, 0);
+            spaceScene.add(spaceRing);
+            spaceMoon = new THREE.Mesh(new THREE.SphereGeometry(2.1, 24, 16), new THREE.MeshStandardMaterial({ color: 0x99f6e4, roughness: .9, emissive: 0x164e63, emissiveIntensity: .35 }));
+            spaceMoon.position.set(28, 12, -65);
+            spaceScene.add(spaceMoon);
+
+            spaceAsteroids = new THREE.Group();
+            const spaceRockMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.42, 0), new THREE.MeshStandardMaterial({ color: 0xa895d4, roughness: .95, flatShading: true }), 56);
+            const spaceRockDummy = new THREE.Object3D();
+            for (let i = 0; i < 56; i++) {
+                spaceRockDummy.position.set((Math.random() - .5) * 70, (Math.random() - .5) * 44, -32 - Math.random() * 90);
+                spaceRockDummy.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+                spaceRockDummy.scale.setScalar(.35 + Math.random() * 1.15);
+                spaceRockDummy.updateMatrix();
+                spaceRockMesh.setMatrixAt(i, spaceRockDummy.matrix);
+            }
+            spaceAsteroids.add(spaceRockMesh);
+            spaceScene.add(spaceAsteroids);
 
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
@@ -878,6 +972,198 @@
             newChallenge();
         }
 
+        function setArcadeMenuOpen(isOpen) {
+            const menu = document.getElementById('arcade-menu');
+            const trigger = document.getElementById('arcade-menu-trigger');
+            if (!menu || !trigger) return;
+            menu.classList.toggle('hidden', !isOpen);
+            trigger.setAttribute('aria-expanded', String(isOpen));
+        }
+
+        function toggleArcadeMenu() {
+            const trigger = document.getElementById('arcade-menu-trigger');
+            setArcadeMenuOpen(trigger?.getAttribute('aria-expanded') !== 'true');
+        }
+
+        function selectArcadeType(type) {
+            if (!['qam', 'material1', 'material3'].includes(type)) return;
+            arcadeType = type;
+            const labels = { material1: 'Materi 1', qam: 'Materi 2', material3: 'Materi 3' };
+            const selectedLabel = document.getElementById('arcade-selected-label');
+            if (selectedLabel) selectedLabel.textContent = labels[type];
+            document.querySelectorAll('[data-arcade-option]').forEach((option) => {
+                const selected = option.dataset.arcadeOption === type;
+                option.classList.toggle('is-selected', selected);
+                option.setAttribute('aria-checked', String(selected));
+            });
+            setArcadeMenuOpen(false);
+            document.body.classList.toggle('arcade-mode-qam', type === 'qam');
+            document.body.classList.toggle('arcade-mode-alternate', type !== 'qam');
+            document.getElementById('qam-game-controls').classList.toggle('hidden', type !== 'qam');
+            document.getElementById('material1-game-controls').classList.toggle('hidden', type !== 'material1');
+            document.getElementById('material3-game-controls').classList.toggle('hidden', type !== 'material3');
+            if (type === 'material1') newModulationChallenge();
+            if (type === 'material3') startRateGame();
+            if (type === 'qam') newChallenge();
+        }
+
+        function selectModulationTab(type) {
+            modulationType = type;
+            ['PSK', 'ASK', 'FSK'].forEach((name) => {
+                const tab = document.getElementById(`mod-tab-${name}`);
+                tab.className = name === type
+                    ? 'rounded-lg bg-fuchsia-400 px-2 py-2 text-slate-950'
+                    : 'rounded-lg px-2 py-2 text-slate-300';
+            });
+            newModulationChallenge();
+        }
+
+        function newModulationChallenge() {
+            modulationBits = Array.from({ length: 10 }, () => Math.random() < 0.5 ? '0' : '1').join('');
+            modulationSlots = Array(10).fill(null);
+            modulationSolved = false;
+            const title = document.getElementById('mod-game-title');
+            const body = document.getElementById('modulation-game-body');
+            const feedback = document.getElementById('modulation-feedback');
+            if (!body) return;
+            if (title) title.textContent = `${modulationType}: Susun gelombang untuk 10 bit`;
+            if (feedback) feedback.classList.add('hidden');
+            renderModulationGame();
+        }
+
+        function waveOptions() {
+            if (modulationType === 'ASK') return [{ key: '1', label: 'Amplitudo tinggi', detail: 'gelombang besar' }, { key: '0', label: 'Amplitudo rendah', detail: 'gelombang kecil' }];
+            if (modulationType === 'FSK') return [{ key: '1', label: 'Frekuensi tinggi', detail: 'gelombang rapat' }, { key: '0', label: 'Frekuensi rendah', detail: 'gelombang renggang' }];
+            return [{ key: '1', label: 'Fase 0 deg', detail: 'fase bit 1' }, { key: '0', label: 'Fase 180 deg', detail: 'fase bit 0' }];
+        }
+
+        function renderModulationGame() {
+            const body = document.getElementById('modulation-game-body');
+            const options = waveOptions();
+            const wavePaths = modulationType === 'ASK'
+                ? ['M2 17 C6 2 10 2 14 17 S22 32 26 17 S34 2 38 17 S46 32 50 17 S58 2 62 17', 'M2 17 C6 12 10 12 14 17 S22 22 26 17 S34 12 38 17 S46 22 50 17 S58 12 62 17']
+                : modulationType === 'FSK'
+                    ? ['M2 17 C4 4 6 4 8 17 S12 30 14 17 S18 4 20 17 S24 30 26 17 S30 4 32 17 S36 30 38 17 S42 4 44 17 S48 30 50 17 S54 4 56 17 S60 30 62 17', 'M2 17 C6 7 10 7 14 17 S22 27 26 17 S34 7 38 17 S46 27 50 17 S58 7 62 17']
+                    : ['M2 17 C6 5 10 5 14 17 S22 29 26 17 S34 5 38 17 S46 29 50 17 S58 5 62 17', 'M2 17 C6 29 10 29 14 17 S22 5 26 17 S34 29 38 17 S46 5 50 17 S58 29 62 17'];
+            const slotsMarkup = modulationSlots.map((value, i) => `<button type="button" data-wave-slot="${i}" onclick="removeWaveSlot(${i})" aria-label="Slot ${i + 1}: ${value === null ? 'kosong' : 'terisi, klik untuk mengosongkan'}" class="min-h-12 rounded-lg border ${value === null ? 'border-dashed border-slate-600 bg-slate-950 text-slate-500' : 'border-emerald-400/50 bg-emerald-950/50 text-emerald-200'}"><span class="block text-[9px] text-slate-500">${i + 1}</span><b class="block text-[10px] leading-tight">${value === null ? 'Kosong' : 'Terisi'}</b></button>`).join('');
+            const optionsMarkup = options.map(o => `<button type="button" draggable="true" data-wave="${o.key}" aria-label="Gelombang pilihan ${o.key}" onclick="addWaveChip('${o.key}')" class="flex min-h-20 items-center justify-center rounded-xl border border-fuchsia-400/30 bg-fuchsia-950/35 p-3 hover:bg-fuchsia-900/50"><svg viewBox="0 0 64 34" class="h-10 w-full"><path d="M1 17H63" stroke="#475569" stroke-dasharray="3 3"/><path d="${wavePaths[o.key === '1' ? 0 : 1]}" fill="none" stroke="#e879f9" stroke-width="2.5"/></svg></button>`).join('');
+            body.innerHTML = `
+                <div class="rounded-xl border border-sky-400/30 bg-slate-950 p-3 text-center">
+                    <span class="block text-[10px] uppercase text-slate-400">Urutan bit</span>
+                    <strong class="mt-1 block font-mono-code text-xl tracking-[.25em] text-sky-300">${modulationBits.split('').join(' ')}</strong>
+                </div>
+                <p class="text-[11px] text-slate-300">Pilih atau seret jenis gelombang ke setiap slot. Sumber boleh dipakai berulang; klik slot terisi untuk mengosongkannya.</p>
+                <div class="grid grid-cols-5 gap-1.5">${slotsMarkup}</div>
+                <div class="grid grid-cols-2 gap-2">${optionsMarkup}</div>
+                <div class="grid grid-cols-2 gap-2"><button onclick="checkModulationAnswer()" class="rounded-xl bg-emerald-400 px-3 py-2 text-xs font-extrabold text-slate-950">Periksa Jawaban</button><button onclick="clearModulationSlots()" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-white">Kosongkan Semua</button></div>`;
+        }
+
+        function clearModulationSlots() {
+            modulationSlots = Array(10).fill(null);
+            modulationSolved = false;
+            renderModulationGame();
+        }
+
+        function addWaveChip(bit) {
+            const index = modulationSlots.indexOf(null);
+            if (index !== -1) placeWave(index, bit);
+        }
+
+        function placeWave(index, bit) {
+            if (index < 0 || index >= modulationSlots.length) return;
+            modulationSlots[index] = bit;
+            renderModulationGame();
+        }
+
+        function removeWaveSlot(index) {
+            if (index < 0 || index >= modulationSlots.length) return;
+            modulationSlots[index] = null;
+            renderModulationGame();
+        }
+
+        function checkModulationAnswer() {
+            const feedback = document.getElementById('modulation-feedback');
+            if (modulationSolved) return;
+            if (modulationSlots.some(value => value === null)) {
+                feedback.textContent = 'Isi semua 10 slot dulu.';
+                feedback.className = 'mt-3 rounded-xl border border-amber-400/40 bg-amber-950/40 p-3 text-xs text-amber-200';
+                return;
+            }
+            const correct = modulationSlots.join('') === modulationBits;
+            feedback.innerHTML = correct ? 'Benar! Semua gelombang cocok dengan urutan bit.' : 'Belum tepat. Klik slot yang ingin diganti, lalu pilih atau seret gelombang lain.';
+            feedback.className = `mt-3 rounded-xl border p-3 text-xs ${correct ? 'border-emerald-400/40 bg-emerald-950/40 text-emerald-200' : 'border-rose-400/40 bg-rose-950/40 text-rose-200'}`;
+            feedback.classList.remove('hidden');
+            if (correct) { modulationSolved = true; addScore(100); }
+            else resetCombo();
+        }
+
+        function startRateGame() {
+            rateQuestionIndex = 0;
+            rateCorrectCount = 0;
+            rateQuestionAnswered = false;
+            renderRateQuestion();
+        }
+
+        function renderRateQuestion() {
+            const body = document.getElementById('rate-game-body');
+            if (!body) return;
+            if (rateQuestionIndex >= RATE_QUESTIONS.length) {
+                body.innerHTML = `<div class="py-4 text-center"><span class="text-xs font-bold uppercase tracking-widest text-amber-300">Kuis Selesai</span><h3 class="mt-2 text-2xl font-extrabold text-white">${rateCorrectCount} / ${RATE_QUESTIONS.length} benar</h3><p class="mt-2 text-sm text-slate-300">Kamu sudah menyelesaikan semua soal bit rate dan baud.</p><button onclick="startRateGame()" class="mt-4 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-extrabold text-slate-950">Ulangi 5 Soal</button></div>`;
+                return;
+            }
+
+            const question = RATE_QUESTIONS[rateQuestionIndex];
+            rateQuestionAnswered = false;
+            const questionKind = question.kind === 'graph' ? 'Baca Grafik' : 'Soal Cerita';
+            const graph = question.kind === 'graph' ? renderBitRateGraph(question.bits, question.duration) : '';
+            body.innerHTML = `<div class="mb-3 flex items-center justify-between"><span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Soal ${rateQuestionIndex + 1} dari ${RATE_QUESTIONS.length} · ${questionKind}</span><span class="font-mono-code text-xs text-slate-400">Benar: ${rateCorrectCount}</span></div><label for="rate-answer" class="block text-sm font-semibold leading-relaxed text-slate-100">${question.prompt}</label>${graph}<div class="mt-3 flex gap-2"><input id="rate-answer" inputmode="numeric" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white" placeholder="Jawaban dalam ${question.unit}"><button onclick="checkRateAnswer()" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950">Periksa</button></div><div id="rate-feedback" aria-live="polite" class="mt-2 text-xs"></div>`;
+        }
+
+        function renderBitRateGraph(bits, duration) {
+            const left = 36;
+            const right = 564;
+            const width = (right - left) / bits.length;
+            let path = '';
+            for (let i = 0; i < bits.length; i++) {
+                const x1 = left + i * width;
+                const x2 = left + (i + 1) * width;
+                const y = bits[i] === '1' ? 42 : 82;
+                path += `${i === 0 ? `M ${x1} ${y}` : `L ${x1} ${y}`} L ${x2} ${y} `;
+                if (i < bits.length - 1) path += `L ${x2} ${bits[i + 1] === '1' ? 42 : 82} `;
+            }
+            const labels = bits.split('').map((bit, i) => `<text x="${left + (i + .5) * width}" y="${bit === '1' ? 34 : 103}" text-anchor="middle" fill="#d8b4fe" font-size="13" font-family="monospace">${bit}</text>`).join('');
+            const ticks = Array.from({ length: bits.length + 1 }, (_, i) => {
+                const x = left + i * width;
+                return `<line x1="${x}" y1="20" x2="${x}" y2="112" stroke="#64748b" stroke-opacity=".5" stroke-dasharray="4 5"/>`;
+            }).join('');
+            return `<div class="mt-3 overflow-hidden rounded-xl border border-sky-400/25 bg-slate-950/90 p-2"><svg viewBox="0 0 600 140" class="block h-auto w-full" role="img" aria-label="Grafik gelombang kotak sepanjang ${duration} detik"><rect x="12" y="12" width="576" height="106" rx="10" fill="#08051b" stroke="#334155"/><line x1="${left}" y1="62" x2="${right}" y2="62" stroke="#475569" stroke-dasharray="4 5"/>${ticks}${labels}<path d="${path}" fill="none" stroke="#34d399" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><line x1="${left}" y1="122" x2="${right}" y2="122" stroke="#cbd5e1" stroke-width="2"/><path d="M ${right - 7} 118 L ${right} 122 L ${right - 7} 126" fill="none" stroke="#cbd5e1" stroke-width="2"/><text x="${left}" y="137" fill="#cbd5e1" font-size="11" font-family="monospace">0</text><text x="${right}" y="137" text-anchor="end" fill="#cbd5e1" font-size="11" font-family="monospace">${duration} s</text></svg></div>`;
+        }
+
+        function checkRateAnswer() {
+            const input = document.getElementById('rate-answer');
+            const feedback = document.getElementById('rate-feedback');
+            if (!input || !feedback || rateQuestionAnswered) return;
+            const question = RATE_QUESTIONS[rateQuestionIndex];
+            const correct = Number(input.value) === question.answer;
+            if (!correct) {
+                feedback.textContent = 'Belum tepat. Periksa jumlah bit per simbol dan hitung kembali.';
+                feedback.className = 'mt-2 text-xs text-rose-300';
+                resetCombo();
+                return;
+            }
+            rateQuestionAnswered = true;
+            rateCorrectCount++;
+            addScore(100);
+            feedback.innerHTML = `Benar! ${question.explanation}<button onclick="nextRateQuestion()" class="mt-3 block rounded-lg bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950">${rateQuestionIndex === RATE_QUESTIONS.length - 1 ? 'Lihat Hasil' : 'Soal Berikutnya'}</button>`;
+            feedback.className = 'mt-2 text-xs leading-relaxed text-emerald-300';
+        }
+
+        function nextRateQuestion() {
+            if (!rateQuestionAnswered) return;
+            rateQuestionIndex++;
+            renderRateQuestion();
+        }
+
         function randomNode(excludeId = -1) {
             const pool = NODES_DATA.filter(n => n.id !== excludeId);
             return pool[Math.floor(Math.random() * pool.length)];
@@ -1278,6 +1564,22 @@
             if (window.spaceTick) window.spaceTick(waveTime);
             if (window.padTick) window.padTick(waveTime);
 
+            if (arcadeType !== 'qam') {
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (!reducedMotion) {
+                    spaceCamera.position.x = Math.sin(waveTime * .06) * 1.7;
+                    spaceCamera.position.y = Math.cos(waveTime * .045) * .9;
+                    spaceCamera.lookAt(Math.sin(waveTime * .035) * 1.5, 0, -60);
+                    spacePlanet.rotation.y = waveTime * .012;
+                    spaceRing.rotation.z = waveTime * .004;
+                    spaceMoon.position.x = 28 + Math.sin(waveTime * .04) * 3;
+                    spaceAsteroids.rotation.y = waveTime * .006;
+                }
+                renderer.render(spaceScene, spaceCamera);
+                drawWarmupCanvas();
+                return;
+            }
+
             // Smooth camera preset transition
             if (isCameraTransitioning) {
                 camera.position.lerp(cameraSasaranPos, 0.08);
@@ -1296,6 +1598,8 @@
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
+            spaceCamera.aspect = window.innerWidth / window.innerHeight;
+            spaceCamera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
             resizeWarmupCanvas();
         });
@@ -1333,6 +1637,19 @@
             openLearning,
             backToHome,
             switchLearningMaterial,
+            selectArcadeType,
+            toggleArcadeMenu,
+            closeArcadeMenu: () => setArcadeMenuOpen(false),
+            selectModulationTab,
+            newModulationChallenge,
+            addWaveChip,
+            clearModulationSlots,
+            placeWave,
+            removeWaveSlot,
+            checkModulationAnswer,
+            startRateGame,
+            checkRateAnswer,
+            nextRateQuestion,
             toggleAudio,
             toggleBriefingModal,
             toggleModeratorMode,

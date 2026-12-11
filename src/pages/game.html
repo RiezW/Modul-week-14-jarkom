@@ -1,4 +1,4 @@
-﻿    <!-- =========================================================================
+    <!-- =========================================================================
          CANVAS 3D FULLSCREEN (THREE.JS SCENE)
     ========================================================================== -->
     <div id="three-container" class="fixed inset-0 z-0 cursor-grab active:cursor-grabbing"></div>
@@ -129,8 +129,30 @@
     <!-- =========================================================================
          PANEL KANAN: KONTROL 4 MODE MISI INTERAKTIF
     ========================================================================== -->
-    <aside class="fixed bottom-2.5 right-2.5 sm:top-20 sm:bottom-auto z-20 w-[calc(100vw-20px)] sm:w-96 pointer-events-none">
+    <aside id="game-type-selector" class="game-type-selector fixed left-2.5 top-20 z-20 w-56 pointer-events-none">
+        <div class="game-picker hud-glass rounded-2xl p-3 pointer-events-auto">
+            <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-[.14em] text-slate-400">Pilih tipe game</span>
+            <button id="arcade-menu-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="arcade-menu" onclick="toggleArcadeMenu()" class="arcade-menu-trigger flex w-full items-center justify-between gap-3 rounded-xl border border-fuchsia-300/25 bg-slate-950/80 px-3 py-2.5 text-left text-xs font-extrabold text-white transition hover:border-fuchsia-300/60 hover:bg-violet-950/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300">
+                <span id="arcade-selected-label">Materi 2</span>
+                <svg class="arcade-chevron h-4 w-4 shrink-0 text-fuchsia-200 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="arcade-menu" class="arcade-menu hidden" role="menu" aria-label="Pilih game">
+                <button type="button" role="menuitemradio" aria-checked="false" data-arcade-option="material1" onclick="selectArcadeType('material1')" class="arcade-option">
+                    <span class="arcade-option-mark">M1</span><span class="arcade-option-copy"><b>Materi 1</b><small>ASK · FSK · PSK</small></span><span class="arcade-option-check">✓</span>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="true" data-arcade-option="qam" onclick="selectArcadeType('qam')" class="arcade-option is-selected">
+                    <span class="arcade-option-mark">M2</span><span class="arcade-option-copy"><b>Materi 2</b><small>QPSK · 16-QAM</small></span><span class="arcade-option-check">✓</span>
+                </button>
+                <button type="button" role="menuitemradio" aria-checked="false" data-arcade-option="material3" onclick="selectArcadeType('material3')" class="arcade-option">
+                    <span class="arcade-option-mark">M3</span><span class="arcade-option-copy"><b>Materi 3</b><small>Bit rate · Baud</small></span><span class="arcade-option-check">✓</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <aside id="game-mode-panel" class="fixed bottom-2.5 right-2.5 sm:top-20 sm:bottom-auto z-20 w-[calc(100vw-20px)] sm:w-96 pointer-events-none">
         <div class="hud-glass rounded-2xl p-3.5 sm:p-4 pointer-events-auto max-h-[54vh] sm:max-h-[calc(100vh-100px)] overflow-y-auto">
+            <div id="qam-game-controls">
             <!-- Tab 4 Mode Permainan -->
             <div class="grid grid-cols-4 gap-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800 mb-3 text-[10px] sm:text-[11px] font-bold">
                 <button onclick="switchGameMode('modulator')" id="tab-modulator" class="py-1.5 px-1 rounded-lg bg-fuchsia-400 text-slate-950 font-extrabold transition">
@@ -160,6 +182,32 @@
 
             <!-- Feedback Banner -->
             <div id="mission-feedback" class="hidden mt-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
+            </div>
+
+            <div id="material1-game-controls" class="hidden space-y-3">
+                <div class="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-950/90 p-1 text-xs font-bold">
+                    <button id="mod-tab-PSK" onclick="selectModulationTab('PSK')" class="rounded-lg bg-fuchsia-400 px-2 py-2 text-slate-950">PSK</button>
+                    <button id="mod-tab-ASK" onclick="selectModulationTab('ASK')" class="rounded-lg px-2 py-2 text-slate-300">ASK</button>
+                    <button id="mod-tab-FSK" onclick="selectModulationTab('FSK')" class="rounded-lg px-2 py-2 text-slate-300">FSK</button>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <h2 id="mod-game-title" class="text-sm font-extrabold text-white">PSK: Susun gelombang untuk 10 bit</h2>
+                    <button onclick="newModulationChallenge()" class="shrink-0 rounded-lg border border-fuchsia-400/30 bg-fuchsia-950/40 px-2.5 py-1.5 text-[11px] font-bold text-fuchsia-200">Bit Baru</button>
+                </div>
+                <div id="modulation-game-body" class="space-y-2.5"></div>
+                <div id="modulation-feedback" class="hidden rounded-xl border p-3 text-xs"></div>
+            </div>
+
+            <div id="material3-game-controls" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="rounded-md bg-amber-400/15 px-2 py-1 font-mono-code text-[10px] font-bold uppercase text-amber-300">Materi 3 · Bit Rate / Baud</span>
+                    <button onclick="startRateGame()" class="rounded-lg border border-amber-400/30 bg-amber-950/40 px-2.5 py-1.5 text-[11px] font-bold text-amber-200">Ulangi Kuis</button>
+                </div>
+                <h2 class="text-lg font-extrabold text-white">Hitung Bit Rate</h2>
+                <p class="text-xs leading-relaxed text-slate-300">Gunakan rumus <b class="text-sky-300">bit rate = baud × bit per simbol</b>. Jumlah bit per simbol ditentukan oleh modulasi yang digunakan.</p>
+                <div id="rate-game-body" class="rounded-xl border border-amber-400/20 bg-slate-950/70 p-3"></div>
+            </div>
+
         </div>
     </aside>
 
@@ -242,6 +290,4 @@
             </button>
         </div>
     </div>
-
-    <script src="16_qam_3d_holographic_mission_control.js"></script>
 

@@ -89,3 +89,41 @@ header { top: calc(.625rem + env(safe-area-inset-top, 0px)) !important; }
 .book-page { position: absolute; top: 25%; left: 32%; width: 38%; height: 52%; border: 1px solid rgba(219,234,254,.7); border-radius: 10px 14px 14px 10px; transform: rotate(-10deg); }.page-back { left: 39%; top: 28%; background: rgba(129,140,248,.35); transform: rotate(9deg); }.page-front { display: flex; flex-direction: column; gap: 10px; padding: 18px 12px; background: linear-gradient(140deg,rgba(224,231,255,.95),rgba(165,180,252,.78)); box-shadow: 0 16px 32px rgba(0,0,0,.28); }.page-front i { height: 3px; border-radius: 9px; background: #6366f1; opacity: .65; }.page-front i:nth-child(2) { width: 78%; }.page-front i:nth-child(3) { width: 58%; }.book-spark { position: absolute; top: 18%; right: 17%; color: #fef08a; font-size: 24px; text-shadow: 0 0 15px #fef08a; }
 .home-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; color: #64748b; font: 600 9px 'JetBrains Mono', monospace; letter-spacing: .12em; }.home-footer b { color: #c084fc; }
 @media (max-width: 640px) { .home-shell { align-items: start; padding: 14px; }.home-panel { margin: auto 0; padding: 20px; border-radius: 22px; }.home-intro { margin: 22px 0 18px; }.home-split { grid-template-columns: 1fr; }.home-choice { min-height: 240px; }.home-choice-learning { border-top: 1px solid rgba(216,180,254,.22); border-left: 0; }.home-visual { right: 1%; width: 38%; opacity: .58; }.home-footer { flex-direction: column; font-size: 8px; } }
+
+/* Alternate game modes replace the 16-QAM arena while keeping the same game screen. */
+.game-picker { position: relative; }
+.arcade-menu-trigger[aria-expanded="true"] .arcade-chevron { transform: rotate(180deg); }
+.arcade-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; display: grid; width: 100%; gap: 4px; padding: 6px; border: 1px solid rgba(216,180,254,.34); border-radius: 16px; background: linear-gradient(145deg, rgba(25,12,55,.98), rgba(8,5,27,.98)); box-shadow: 0 16px 44px rgba(0,0,0,.5), 0 0 24px rgba(168,85,247,.18), inset 0 1px rgba(255,255,255,.08); backdrop-filter: blur(18px); }
+.arcade-menu.hidden { display: none; }
+.arcade-option { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 9px 8px; border: 1px solid transparent; border-radius: 11px; color: #e9e4ff; background: transparent; text-align: left; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
+.arcade-option:hover, .arcade-option:focus-visible { border-color: rgba(216,180,254,.25); background: rgba(124,58,237,.2); outline: none; }
+.arcade-option:active { transform: scale(.985); }
+.arcade-option.is-selected { border-color: rgba(232,121,249,.36); background: linear-gradient(100deg, rgba(192,38,211,.28), rgba(124,58,237,.16)); }
+.arcade-option-mark { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid rgba(196,181,253,.22); border-radius: 10px; color: #e9d5ff; background: rgba(139,92,246,.14); font: 800 9px 'JetBrains Mono', monospace; }
+.arcade-option.is-selected .arcade-option-mark { border-color: rgba(240,171,252,.48); color: #fff; background: linear-gradient(145deg, #c026d3, #7c3aed); box-shadow: 0 0 14px rgba(217,70,239,.22); }
+.arcade-option-copy { display: grid; min-width: 0; gap: 2px; }
+.arcade-option-copy b { font-size: 11px; line-height: 1.25; }
+.arcade-option-copy small { color: #a9a2c9; font-size: 9px; line-height: 1.25; }
+.arcade-option-check { margin-left: auto; color: #f0abfc; font-size: 14px; opacity: 0; }
+.arcade-option.is-selected .arcade-option-check { opacity: 1; }
+body.arcade-mode-alternate .arcade-menu { top: auto; bottom: calc(100% + 8px); }
+body.arcade-mode-alternate #three-container { cursor: default; pointer-events: none; }
+body.arcade-mode-alternate #telemetry-drawer { display: none !important; }
+body.arcade-mode-alternate #game-mode-panel { top: 50%; right: 50%; bottom: auto; width: min(1240px, calc(100vw - 48px)); transform: translate(50%, -50%); }
+body.arcade-mode-alternate #game-mode-panel > div { max-height: min(90vh, 1000px); padding: clamp(18px, 2.2vw, 32px); }
+body.arcade-mode-alternate #material1-game-controls > .grid:first-child button { min-height: 56px; font-size: 16px; }
+body.arcade-mode-alternate #material1-game-controls h2 { font-size: clamp(18px, 1.6vw, 24px); }
+body.arcade-mode-alternate #modulation-game-body > div:first-child { padding: clamp(16px, 2vw, 26px); }
+body.arcade-mode-alternate #modulation-game-body > div:first-child span { font-size: 13px; }
+body.arcade-mode-alternate #modulation-game-body > div:first-child strong { font-size: clamp(26px, 2.6vw, 38px); }
+body.arcade-mode-alternate #modulation-game-body > p { font-size: 14px; }
+body.arcade-mode-alternate #modulation-game-body [data-wave-slot] { min-height: 68px; }
+body.arcade-mode-alternate #modulation-game-body [data-wave-slot] b { font-size: 13px; }
+body.arcade-mode-alternate #modulation-game-body [data-wave] { min-height: 112px; padding: 14px; }
+body.arcade-mode-alternate #modulation-game-body [data-wave] svg { height: 48px; }
+body.arcade-mode-alternate #modulation-game-body [data-wave] b { font-size: 15px; }
+body.arcade-mode-alternate #modulation-game-body [data-wave] span { font-size: 12px; }
+body.arcade-mode-alternate #game-type-selector { top: auto; bottom: 24px; left: 20px; width: min(280px, calc(100vw - 40px)); }
+body.arcade-mode-alternate #hud-score,
+body.arcade-mode-alternate #hud-combo { font-size: 1rem !important; }
+@media (max-width: 640px) { .game-type-selector { top: 5.5rem; left: 10px; width: min(230px, calc(100vw - 20px)); } body.arcade-mode-alternate #game-mode-panel { top: 50%; width: calc(100vw - 20px); } body.arcade-mode-alternate #game-mode-panel > div { max-height: 78vh; padding: 14px; } body.arcade-mode-alternate #game-type-selector { top: auto; bottom: 10px; left: 10px; } body.arcade-mode-alternate #material1-game-controls > .grid:first-child button { min-height: 46px; font-size: 13px; } body.arcade-mode-alternate #modulation-game-body [data-wave-slot] { min-height: 56px; } body.arcade-mode-alternate #modulation-game-body [data-wave] { min-height: 92px; padding: 9px; } body.arcade-mode-alternate #modulation-game-body [data-wave] b { font-size: 12px; } }
