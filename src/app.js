@@ -11,6 +11,7 @@
         function openLearning() {
             document.getElementById('home-screen').classList.add('hidden');
             document.getElementById('learning-screen').classList.remove('hidden');
+            switchLearningMaterial('1');
         }
 
         function backToHome() {
@@ -1315,10 +1316,23 @@
         // dibaca. Karena file ini dimuat sebagai ES module oleh Vite, fungsi tidak
         // lagi otomatis menjadi properti window. Expose hanya API UI yang memang
         // dipakai markup, sehingga semua tombol kembali bekerja di production build.
+        function switchLearningMaterial(material) {
+            document.querySelectorAll('[data-learning-material]').forEach((panel) => {
+                panel.classList.toggle('hidden', panel.dataset.learningMaterial !== material);
+            });
+            document.querySelectorAll('[data-material-tab]').forEach((tab) => {
+                const active = tab.dataset.materialTab === material;
+                tab.classList.toggle('bg-fuchsia-400', active);
+                tab.classList.toggle('text-slate-950', active);
+                tab.classList.toggle('text-slate-300', !active);
+                tab.classList.toggle('bg-slate-800', !active);
+            });
+        }
         Object.assign(window, {
             enterGame,
             openLearning,
             backToHome,
+            switchLearningMaterial,
             toggleAudio,
             toggleBriefingModal,
             toggleModeratorMode,
@@ -1339,6 +1353,9 @@
         });
 
 export {};
+
+
+
 
 
 
