@@ -49,27 +49,9 @@
                 </div>
                 <button onclick="backToHome()" class="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"><- Kembali</button>
             </div>
-            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-violet-200">Bagian ini membahas konsep dasar QPSK, QAM, dan diagram konstelasi sebagai bekal sebelum menjalankan simulasi 16-QAM.</p>            <nav class="mt-6 grid gap-2 sm:grid-cols-3 rounded-2xl border border-fuchsia-300/25 bg-slate-950/60 p-2" aria-label="Pilih materi">
-                <button class="learning-tab rounded-xl bg-fuchsia-400 px-3 py-3 text-sm font-extrabold text-slate-950" data-material-tab="1" onclick="switchLearningMaterial('1')">Materi 1<br><span class="text-[11px] font-semibold">ASK, FSK, PSK</span></button>
-                <button class="learning-tab rounded-xl px-3 py-3 text-sm font-extrabold text-slate-300 hover:bg-slate-800" data-material-tab="2" onclick="switchLearningMaterial('2')">Materi 2<br><span class="text-[11px] font-semibold">QPSK dan 16-QAM</span></button>
-                <button class="learning-tab rounded-xl px-3 py-3 text-sm font-extrabold text-slate-300 hover:bg-slate-800" data-material-tab="3" onclick="switchLearningMaterial('3')">Materi 3<br><span class="text-[11px] font-semibold">Bit Rate vs Baud</span></button>
-            </nav>
+            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-violet-200">Bagian ini membahas konsep dasar QPSK, QAM, dan diagram konstelasi sebagai bekal sebelum menjalankan simulasi 16-QAM.</p>
 
-            <div data-learning-material="1" class="mt-5 grid gap-5">
-                <article class="hud-glass rounded-2xl p-5 sm:p-6">
-                    <span class="font-mono-code text-xs font-bold text-emerald-300">MATERI 1 - DASAR MODULASI DIGITAL</span>
-                    <h2 class="mt-1 text-xl font-extrabold text-white">ASK, FSK, dan PSK</h2>
-                    <p class="mt-3 text-sm leading-relaxed text-slate-200">Modulasi digital mengubah bit menjadi perubahan karakteristik gelombang pembawa. Perbedaan utama ASK, FSK, dan PSK terletak pada parameter gelombang yang diubah.</p>
-                    <div class="mt-5 grid gap-3 md:grid-cols-3">
-                        <div class="rounded-xl border border-fuchsia-400/25 bg-slate-950/70 p-4"><h3 class="font-extrabold text-fuchsia-300">ASK</h3><p class="mt-2 text-sm text-slate-200">Amplitude Shift Keying mengubah amplitudo. Bit 1 dapat memakai amplitudo lebih besar, sedangkan bit 0 memakai amplitudo kecil atau tidak ada.</p></div>
-                        <div class="rounded-xl border border-sky-400/25 bg-slate-950/70 p-4"><h3 class="font-extrabold text-sky-300">FSK</h3><p class="mt-2 text-sm text-slate-200">Frequency Shift Keying mengubah frekuensi. Bit 1 dan bit 0 dikirim menggunakan frekuensi pembawa yang berbeda.</p></div>
-                        <div class="rounded-xl border border-amber-400/25 bg-slate-950/70 p-4"><h3 class="font-extrabold text-amber-300">PSK</h3><p class="mt-2 text-sm text-slate-200">Phase Shift Keying mengubah fase. QPSK adalah bentuk PSK yang memakai empat fase sehingga membawa 2 bit per simbol.</p></div>
-                    </div>
-                    <div class="mt-5 rounded-xl border border-slate-700 bg-slate-950/70 p-4"><p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Ringkasan</p><p class="mt-2 text-sm text-slate-200">ASK fokus pada amplitudo, FSK pada frekuensi, dan PSK pada fase. Pada sistem nyata, pemilihan teknik mempertimbangkan bandwidth, daya, noise, dan kompleksitas penerima.</p></div>
-                </article>
-            </div>
-
-            <div data-learning-material="2" class="mt-7 grid gap-5">
+            <div class="mt-7 grid gap-5">
 
                 <article class="hud-glass rounded-2xl p-5 sm:p-6">
                     <span class="font-mono-code text-xs font-bold text-emerald-300">00 - FUNDAMENTAL CONCEPT</span>
@@ -362,15 +344,7 @@
                 </article>
             </div>
 
-            <div data-learning-material="3" class="hidden mt-5 grid gap-5">
-                <article class="hud-glass rounded-2xl p-5 sm:p-6">
-                    <span class="font-mono-code text-xs font-bold text-amber-300">MATERI 3 - KECEPATAN TRANSMISI</span>
-                    <h2 class="mt-1 text-xl font-extrabold text-white">Bit Rate vs Baud Rate</h2>
-                    <p class="mt-3 text-sm leading-relaxed text-slate-200"><b class="text-white">Bit rate</b> adalah jumlah bit yang dikirim setiap detik, sedangkan <b class="text-white">baud rate</b> atau symbol rate adalah jumlah simbol yang dikirim setiap detik.</p>
-                    <div class="mt-5 grid gap-3 md:grid-cols-2"><div class="rounded-xl border border-sky-400/25 bg-slate-950/70 p-4"><h3 class="font-extrabold text-sky-300">Rumus utama</h3><p class="mt-3 font-mono-code text-lg text-white">bit rate = baud rate x bit per simbol</p><p class="mt-2 text-sm text-slate-300">Bit per simbol = log2(M), dengan M jumlah titik konstelasi.</p></div><div class="rounded-xl border border-emerald-400/25 bg-slate-950/70 p-4"><h3 class="font-extrabold text-emerald-300">Contoh 16-QAM</h3><p class="mt-3 text-sm text-slate-200">16-QAM memiliki 16 titik, sehingga setiap simbol membawa log2(16) = 4 bit.</p><p class="mt-2 font-mono-code text-lg text-white">3 baud x 4 bit = 12 bit/s</p></div></div>
-                    <div class="mt-5 rounded-xl border border-rose-400/25 bg-rose-950/20 p-4"><p class="text-sm text-slate-200"><b class="text-rose-300">Catatan:</b> baud bukan satuan bit. Satu simbol dapat membawa lebih dari satu bit jika memakai modulasi seperti QPSK atau QAM.</p></div>
-                </article>
-            </div>            <article data-learning-material="2" class="hud-glass mt-5 rounded-2xl p-5 sm:p-6">
+            <article class="hud-glass mt-5 rounded-2xl p-5 sm:p-6">
                 <span class="font-mono-code text-xs font-bold text-emerald-300">04 - COMPARISON & SUMMARY</span>
                 <h2 class="mt-1 text-xl font-extrabold text-white">Perbandingan QPSK dan 16-QAM</h2>
                 <div class="mt-4 overflow-x-auto">
@@ -407,7 +381,7 @@
                     </dl>
                 </div>
             </article>
-            <div data-learning-material="2" class="mt-7 flex flex-col items-center rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-5 text-center">
+            <div class="mt-7 flex flex-col items-center rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-5 text-center">
                 <p class="font-bold text-white">Sudah memahami konsep dasarnya?</p>
                 <p class="mt-1 text-sm text-violet-200">Lanjutkan dengan misi interaktif 16-QAM.</p>
                 <button onclick="enterGame()" class="mt-4 rounded-xl bg-gradient-to-r from-fuchsia-400 to-amber-300 px-6 py-3 text-sm font-extrabold text-slate-950 hover:brightness-110">Masuk Game -></button>
@@ -663,8 +637,6 @@
     <script src="16_qam_3d_holographic_mission_control.js"></script>
 </body>
 </html>
-
-
 
 
 
