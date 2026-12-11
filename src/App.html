@@ -1,0 +1,649 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relay Galaksi 16-QAM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="16_qam_3d_holographic_mission_control.css">
+</head>
+<body class="w-screen h-screen relative overflow-hidden">
+
+
+    <!-- HALAMAN AWAL: PILIH GAME ATAU MATERI -->
+    <section id="home-screen" class="fixed inset-0 z-[70] flex items-center justify-center p-5 overflow-y-auto">
+        <div class="absolute inset-0 bg-[#070416]/95 backdrop-blur-xl"></div>
+        <div class="relative z-10 w-full max-w-4xl text-center py-8">
+            <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-fuchsia-300/50 bg-fuchsia-500/15 text-3xl brand-badge">&#x1F680;</div>
+            <p class="font-mono-code text-xs uppercase tracking-[.35em] text-fuchsia-300">Orion Space Communication Lab</p>
+            <h1 class="mt-3 text-3xl sm:text-5xl font-extrabold text-white">Relay Galaksi <span class="text-fuchsia-300">16-QAM</span></h1>
+            <p class="mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-violet-200">Jelajahi dunia modulasi digital. Pelajari konsepnya terlebih dahulu atau langsung uji pemahamanmu melalui simulasi interaktif.</p>
+            <div class="mt-9 grid gap-4 sm:grid-cols-2 text-left">
+                <button onclick="enterGame()" class="group rounded-3xl border border-fuchsia-300/50 bg-gradient-to-br from-fuchsia-500/25 to-violet-900/50 p-6 text-left shadow-xl transition hover:-translate-y-1 hover:border-fuchsia-200 hover:shadow-fuchsia-500/20">
+                    <span class="text-4xl">&#x1F3AE;</span>
+                    <span class="mt-4 block text-xl font-extrabold text-white">Masuk Game</span>
+                    <span class="mt-2 block text-sm leading-relaxed text-violet-200">Jalankan misi 16-QAM, kirim sinyal, dan pecahkan tantangan konstelasi.</span>
+                    <span class="mt-5 inline-flex rounded-xl bg-fuchsia-300 px-4 py-2 text-sm font-extrabold text-slate-950">Mulai Bermain -></span>
+                </button>
+                <button onclick="openLearning()" class="group rounded-3xl border border-sky-300/40 bg-gradient-to-br from-sky-500/20 to-indigo-900/50 p-6 text-left shadow-xl transition hover:-translate-y-1 hover:border-sky-200 hover:shadow-sky-500/20">
+                    <span class="text-4xl">&#x1F4D6;</span>
+                    <span class="mt-4 block text-xl font-extrabold text-white">Materi Pembelajaran</span>
+                    <span class="mt-2 block text-sm leading-relaxed text-sky-100/80">Pahami QAM, QPSK, sumbu I dan Q, serta cara membaca diagram konstelasi.</span>
+                    <span class="mt-5 inline-flex rounded-xl bg-sky-300 px-4 py-2 text-sm font-extrabold text-slate-950">Pelajari Materi -></span>
+                </button>
+            </div>
+            <p class="mt-7 text-[11px] text-slate-500 font-mono-code">DIGITAL MODULATION - INTERACTIVE LEARNING</p>
+        </div>
+    </section>
+
+    <!-- HALAMAN MATERI -->
+    <section id="learning-screen" class="fixed inset-0 z-[65] hidden overflow-y-auto bg-[#070416]">
+        <div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="font-mono-code text-[10px] uppercase tracking-[.3em] text-sky-300">Orion Learning Center</p>
+                    <h1 class="mt-1 text-2xl sm:text-4xl font-extrabold text-white">Materi Modulasi Digital</h1>
+                </div>
+                <button onclick="backToHome()" class="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"><- Kembali</button>
+            </div>
+            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-violet-200">Bagian ini membahas konsep dasar QPSK, QAM, dan diagram konstelasi sebagai bekal sebelum menjalankan simulasi 16-QAM.</p>
+
+            <div class="mt-7 grid gap-5">
+
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <span class="font-mono-code text-xs font-bold text-emerald-300">00 - FUNDAMENTAL CONCEPT</span>
+                    <h2 class="mt-1 text-xl font-extrabold text-white">Apa Itu Modulasi Digital?</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">Modulasi digital adalah proses mengubah bit-bit data (0 dan 1) menjadi bentuk sinyal yang dapat dikirim melalui media komunikasi, seperti kabel, serat optik, atau gelombang radio. Data digital tidak selalu dapat dikirim langsung sebagai bit; pemancar memetakan bit menjadi simbol, lalu simbol tersebut mengendalikan karakteristik gelombang pembawa (carrier).</p>
+                    <div class="mt-4 grid gap-3 sm:grid-cols-3">
+                        <div class="rounded-xl border border-emerald-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-emerald-300">1. Bit</p>
+                            <p class="mt-2 text-sm text-slate-200">Urutan informasi digital, misalnya 10110010.</p>
+                        </div>
+                        <div class="rounded-xl border border-emerald-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-emerald-300">2. Simbol</p>
+                            <p class="mt-2 text-sm text-slate-200">Satu keadaan sinyal yang mewakili satu atau beberapa bit sesuai skema modulasi.</p>
+                        </div>
+                        <div class="rounded-xl border border-emerald-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-emerald-300">3. Sinyal</p>
+                            <p class="mt-2 text-sm text-slate-200">Gelombang pembawa yang dikirim dan kemudian dideteksi oleh penerima.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-slate-700 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold text-emerald-300">Parameter gelombang pembawa</p>
+                        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-200">
+                            <li><b class="text-white">Amplitudo:</b> berkaitan dengan besar atau kekuatan sinyal.</li>
+                            <li><b class="text-white">Frekuensi:</b> jumlah siklus gelombang per detik.</li>
+                            <li><b class="text-white">Fase:</b> posisi sudut gelombang terhadap acuan waktu.</li>
+                        </ul>
+                        <p class="mt-3 text-sm text-slate-300">Skema seperti ASK mengubah amplitudo, FSK mengubah frekuensi, sedangkan PSK mengubah fase. QPSK adalah salah satu bentuk PSK. QAM mengatur dua komponen pembawa yang berbeda fase 90&#x00B0; sehingga kombinasi amplitudo keduanya membentuk banyak kemungkinan simbol.</p>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-sky-400/20 bg-sky-950/20 p-4">
+                        <p class="text-xs font-bold text-sky-300">Istilah penting: bit rate dan symbol rate</p>
+                        <p class="mt-2 text-sm text-slate-200"><b class="text-white">Bit rate</b> menyatakan jumlah bit yang dikirim setiap detik (bit/s). <b class="text-white">Symbol rate</b> menyatakan jumlah simbol yang dikirim setiap detik (baud). Jika satu simbol membawa k bit, maka secara ideal bit rate = symbol rate x k, sebelum memperhitungkan overhead pengkodean atau protokol.</p>
+                    </div>
+                </article>
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <span class="font-mono-code text-xs font-bold text-sky-300">01 - QUADRATURE PHASE SHIFT KEYING</span>
+                    <h2 class="mt-1 text-xl font-extrabold text-white">QPSK</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">QPSK adalah teknik modulasi digital yang menyampaikan informasi dengan mengubah fase sinyal pembawa. Terdapat empat kemungkinan fase, sehingga setiap simbol dapat mewakili 2 bit informasi karena 2^2 = 4.</p>
+
+                    <div class="mt-4 rounded-xl border border-sky-400/20 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold text-sky-300">Bagaimana QPSK bekerja?</p>
+                        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-200">
+                            <li>Bit input dikelompokkan menjadi pasangan 2 bit.</li>
+                            <li>Setiap pasangan dipetakan ke salah satu dari empat keadaan fase.</li>
+                            <li>Pemancar menghasilkan carrier dengan fase yang sesuai untuk interval simbol tersebut.</li>
+                            <li>Penerima memperkirakan fase sinyal yang datang, lalu menentukan pasangan bit yang paling mungkin dikirim.</li>
+                        </ol>
+                        <p class="mt-3 text-sm text-slate-300">Contoh: aliran bit <b class="text-white">001110</b> dapat dibagi menjadi tiga simbol, yaitu <b class="text-white">00 | 11 | 10</b>. Setiap pasangan memilih satu titik pada diagram konstelasi. Pemetaan pasangan bit ke sudut fase harus mengikuti aturan sistem yang digunakan.</p>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-sky-400/20 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold text-sky-300">Mengapa disebut Quadrature?</p>
+                        <p class="mt-2 text-sm text-slate-200">Empat fase QPSK biasanya ditempatkan dengan jarak sudut 90&#x00B0; satu sama lain. Istilah <i>quadrature</i> merujuk pada dua komponen pembawa yang saling berbeda fase 90&#x00B0;. Dengan empat keadaan fase, QPSK membawa 2 bit per simbol.</p>
+                        <p class="mt-2 text-sm text-slate-300">Dalam model ideal, amplitudo carrier dijaga tetap dan informasi dibawa melalui perubahan fase. Karena itu QPSK termasuk keluarga Phase Shift Keying (PSK).</p>
+                    </div>
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-sky-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-sky-300">Kelebihan</p>
+                            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-200">
+                                <li>Lebih banyak bit per simbol dibanding BPSK.</li>
+                                <li>Empat titik dapat dibedakan melalui fase.</li>
+                                <li>Efisien untuk komunikasi yang membutuhkan ketahanan dan efisiensi spektrum yang seimbang.</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-xl border border-sky-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-amber-300">Hal yang perlu diperhatikan</p>
+                            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-200">
+                                <li>Penerima perlu sinkronisasi fase dan frekuensi.</li>
+                                <li>Noise dapat menggeser estimasi titik yang diterima.</li>
+                                <li>Kesalahan pemetaan atau sinkronisasi dapat menyebabkan bit salah terdeteksi.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-sky-400/20 bg-[#0c0627] p-3 sm:p-5">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-300">Diagram Konstelasi QPSK</p>
+                        <svg viewBox="0 0 500 280" role="img" aria-label="Diagram konstelasi QPSK dengan empat titik pada empat kuadran" class="w-full">
+                            <defs><pattern id="qpsk-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#334155" stroke-width="1"/></pattern></defs>
+                            <rect x="35" y="15" width="430" height="230" fill="url(#qpsk-grid)"/>
+                            <path d="M45 130H455 M250 235V25" stroke="#94a3b8" stroke-width="1.5"/>
+                            <path d="M455 130l-8-4v8z M250 25l-4 8h8z" fill="#94a3b8"/>
+                            <text x="462" y="134" fill="#7dd3fc" font-size="13">I</text><text x="260" y="25" fill="#fbbf24" font-size="13">Q</text>
+                            <path d="M250 130L330 50 M250 130L170 50 M250 130L170 210 M250 130L330 210" stroke="#64748b" stroke-dasharray="4 5" stroke-width="1.2"/>
+                            <g fill="#38bdf8" stroke="#bae6fd" stroke-width="2">
+                                <circle cx="330" cy="50" r="8"/><circle cx="170" cy="50" r="8"/><circle cx="170" cy="210" r="8"/><circle cx="330" cy="210" r="8"/>
+                            </g>
+                            <g fill="#e2e8f0" font-size="12" font-family="monospace">
+                                <text x="344" y="46">00</text><text x="140" y="46">01</text><text x="140" y="230">11</text><text x="344" y="230">10</text>
+                            </g>
+                            <circle cx="250" cy="130" r="3" fill="#fbbf24"/>
+                        </svg>
+                        <p class="mt-1 text-center text-[11px] text-slate-400">Empat titik mewakili empat keadaan fase. Setiap titik membawa 2 bit.</p>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-sky-400/20 bg-[#0c0627] p-3 sm:p-5">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-300">Bentuk Gelombang QPSK</p>
+                        <p class="mb-3 text-sm leading-relaxed text-slate-200">Pada QPSK, amplitudo gelombang pembawa idealnya tetap. Yang berubah dari satu interval simbol ke interval berikutnya adalah <b class="text-white">fase</b>, mengikuti pasangan bit yang dikirim. Contoh di bawah memakai urutan simbol 00, 01, 11, dan 10 dengan sudut fase sesuai tabel pemetaan pada materi ini.</p>
+                        <svg viewBox="0 0 760 205" role="img" aria-label="Bentuk gelombang QPSK dengan empat interval simbol dan fase 45, 135, 225, dan 315 derajat" class="w-full">
+<rect x="36" y="30" width="688" height="125" rx="8" fill="#08051d" stroke="#24324a"/>
+<path d="M36 112H724" stroke="#64748b" stroke-width="1.2"/>
+<text x="20" y="116" fill="#94a3b8" font-size="10">0</text>
+<text x="728" y="116" fill="#94a3b8" font-size="11">t</text>
+<path d="M54 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M220 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M386 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M552 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M718 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<text x="137.0" y="19" text-anchor="middle" fill="#bae6fd" font-size="11" font-family="monospace">00 - 45 deg</text>
+<text x="303.0" y="19" text-anchor="middle" fill="#bae6fd" font-size="11" font-family="monospace">01 - 135 deg</text>
+<text x="469.0" y="19" text-anchor="middle" fill="#bae6fd" font-size="11" font-family="monospace">11 - 225 deg</text>
+<text x="635.0" y="19" text-anchor="middle" fill="#bae6fd" font-size="11" font-family="monospace">10 - 315 deg</text>
+<polyline points="54.0,85.1 56.1,90.9 58.1,97.5 60.2,104.6 62.3,112.0 64.4,119.4 66.5,126.5 68.5,133.1 70.6,138.9 72.7,143.6 74.8,147.1 76.8,149.3 78.9,150.0 81.0,149.3 83.0,147.1 85.1,143.6 87.2,138.9 89.3,133.1 91.3,126.5 93.4,119.4 95.5,112.0 97.6,104.6 99.7,97.5 101.7,90.9 103.8,85.1 105.9,80.4 108.0,76.9 110.0,74.7 112.1,74.0 114.2,74.7 116.2,76.9 118.3,80.4 120.4,85.1 122.5,90.9 124.5,97.5 126.6,104.6 128.7,112.0 130.8,119.4 132.8,126.5 134.9,133.1 137.0,138.9 139.1,143.6 141.2,147.1 143.2,149.3 145.3,150.0 147.4,149.3 149.4,147.1 151.5,143.6 153.6,138.9 155.7,133.1 157.8,126.5 159.8,119.4 161.9,112.0 164.0,104.6 166.1,97.5 168.1,90.9 170.2,85.1 172.3,80.4 174.3,76.9 176.4,74.7 178.5,74.0 180.6,74.7 182.7,76.9 184.7,80.4 186.8,85.1 188.9,90.9 190.9,97.5 193.0,104.6 195.1,112.0 197.2,119.4 199.2,126.5 201.3,133.1 203.4,138.9 205.5,143.6 207.6,147.1 209.6,149.3 211.7,150.0 213.8,149.3 215.8,147.1 217.9,143.6 220.0,138.9 220.0,138.9 222.1,143.6 224.2,147.1 226.2,149.3 228.3,150.0 230.4,149.3 232.4,147.1 234.5,143.6 236.6,138.9 238.7,133.1 240.8,126.5 242.8,119.4 244.9,112.0 247.0,104.6 249.1,97.5 251.1,90.9 253.2,85.1 255.3,80.4 257.4,76.9 259.4,74.7 261.5,74.0 263.6,74.7 265.6,76.9 267.7,80.4 269.8,85.1 271.9,90.9 273.9,97.5 276.0,104.6 278.1,112.0 280.2,119.4 282.2,126.5 284.3,133.1 286.4,138.9 288.5,143.6 290.6,147.1 292.6,149.3 294.7,150.0 296.8,149.3 298.9,147.1 300.9,143.6 303.0,138.9 305.1,133.1 307.1,126.5 309.2,119.4 311.3,112.0 313.4,104.6 315.4,97.5 317.5,90.9 319.6,85.1 321.7,80.4 323.8,76.9 325.8,74.7 327.9,74.0 330.0,74.7 332.1,76.9 334.1,80.4 336.2,85.1 338.3,90.9 340.4,97.5 342.4,104.6 344.5,112.0 346.6,119.4 348.6,126.5 350.7,133.1 352.8,138.9 354.9,143.6 356.9,147.1 359.0,149.3 361.1,150.0 363.2,149.3 365.2,147.1 367.3,143.6 369.4,138.9 371.5,133.1 373.6,126.5 375.6,119.4 377.7,112.0 379.8,104.6 381.9,97.5 383.9,90.9 386.0,85.1 386.0,138.9 388.1,133.1 390.1,126.5 392.2,119.4 394.3,112.0 396.4,104.6 398.4,97.5 400.5,90.9 402.6,85.1 404.7,80.4 406.8,76.9 408.8,74.7 410.9,74.0 413.0,74.7 415.1,76.9 417.1,80.4 419.2,85.1 421.3,90.9 423.4,97.5 425.4,104.6 427.5,112.0 429.6,119.4 431.6,126.5 433.7,133.1 435.8,138.9 437.9,143.6 439.9,147.1 442.0,149.3 444.1,150.0 446.2,149.3 448.2,147.1 450.3,143.6 452.4,138.9 454.5,133.1 456.6,126.5 458.6,119.4 460.7,112.0 462.8,104.6 464.9,97.5 466.9,90.9 469.0,85.1 471.1,80.4 473.1,76.9 475.2,74.7 477.3,74.0 479.4,74.7 481.4,76.9 483.5,80.4 485.6,85.1 487.7,90.9 489.8,97.5 491.8,104.6 493.9,112.0 496.0,119.4 498.1,126.5 500.1,133.1 502.2,138.9 504.3,143.6 506.4,147.1 508.4,149.3 510.5,150.0 512.6,149.3 514.6,147.1 516.7,143.6 518.8,138.9 520.9,133.1 523.0,126.5 525.0,119.4 527.1,112.0 529.2,104.6 531.2,97.5 533.3,90.9 535.4,85.1 537.5,80.4 539.5,76.9 541.6,74.7 543.7,74.0 545.8,74.7 547.9,76.9 549.9,80.4 552.0,85.1 552.0,85.1 554.1,80.4 556.1,76.9 558.2,74.7 560.3,74.0 562.4,74.7 564.5,76.9 566.5,80.4 568.6,85.1 570.7,90.9 572.8,97.5 574.8,104.6 576.9,112.0 579.0,119.4 581.0,126.5 583.1,133.1 585.2,138.9 587.3,143.6 589.4,147.1 591.4,149.3 593.5,150.0 595.6,149.3 597.6,147.1 599.7,143.6 601.8,138.9 603.9,133.1 606.0,126.5 608.0,119.4 610.1,112.0 612.2,104.6 614.2,97.5 616.3,90.9 618.4,85.1 620.5,80.4 622.5,76.9 624.6,74.7 626.7,74.0 628.8,74.7 630.9,76.9 632.9,80.4 635.0,85.1 637.1,90.9 639.1,97.5 641.2,104.6 643.3,112.0 645.4,119.4 647.5,126.5 649.5,133.1 651.6,138.9 653.7,143.6 655.8,147.1 657.8,149.3 659.9,150.0 662.0,149.3 664.0,147.1 666.1,143.6 668.2,138.9 670.3,133.1 672.4,126.5 674.4,119.4 676.5,112.0 678.6,104.6 680.6,97.5 682.7,90.9 684.8,85.1 686.9,80.4 689.0,76.9 691.0,74.7 693.1,74.0 695.2,74.7 697.2,76.9 699.3,80.4 701.4,85.1 703.5,90.9 705.5,97.5 707.6,104.6 709.7,112.0 711.8,119.4 713.9,126.5 715.9,133.1 718.0,138.9" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M54 74H718 M54 150H718" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 5" opacity=".85"/>
+<text x="390" y="184" text-anchor="middle" fill="#94a3b8" font-size="10">Waktu &#x2192; empat interval simbol (masing-masing membawa 2 bit)</text>
+</svg>
+                        <div class="mt-3 rounded-lg border border-sky-400/20 bg-slate-950/70 p-3">
+                            <p class="font-mono-code text-sm text-sky-200">s(t) = A cos(2&#x03C0;f<sub>c</sub>t + &#x03C6;<sub>k</sub>)</p>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-300">A adalah amplitudo carrier yang dijaga tetap pada model ideal, sedangkan &#x03C6;<sub>k</sub> adalah fase untuk simbol ke-k. Garis putus-putus kuning menunjukkan batas amplitudo yang konstan; bentuk gelombang berganti orientasi ketika fase simbol berubah.</p>
+                        </div>
+                        <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Ilustrasi ideal dengan pergantian simbol yang disederhanakan. Pada sistem nyata, pulse shaping dapat membuat transisi antarsimbol lebih halus.</p>
+                    </div>
+
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-sky-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-sky-300">Karakteristik utama</p>
+                            <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-200">
+                                <li>Memiliki 4 keadaan fase.</li><li>Mengirim 2 bit per simbol.</li><li>Amplitudo idealnya tetap.</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-xl border border-sky-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-sky-300">Contoh pemetaan</p>
+                            <div class="mt-2 grid grid-cols-2 gap-2 font-mono-code text-sm text-white">
+                                <span class="rounded-lg bg-slate-800 p-2">00 -> 45 deg</span><span class="rounded-lg bg-slate-800 p-2">01 -> 135 deg</span>
+                                <span class="rounded-lg bg-slate-800 p-2">11 -> 225 deg</span><span class="rounded-lg bg-slate-800 p-2">10 -> 315 deg</span>
+                            </div>
+                            <p class="mt-2 text-[10px] text-slate-500">Contoh ilustratif pemetaan; urutan fase dapat berbeda menurut konvensi sistem.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <span class="font-mono-code text-xs font-bold text-fuchsia-300">02 - QUADRATURE AMPLITUDE MODULATION</span>
+                    <h2 class="mt-1 text-xl font-extrabold text-white">QAM</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">QAM merupakan keluarga teknik modulasi yang menggabungkan perubahan amplitudo dan fase untuk membentuk simbol. Contoh diagram di bawah menggunakan 16-QAM. Sinyal dapat dipandang sebagai gabungan dua komponen yang saling tegak lurus: komponen In-Phase (I) dan Quadrature (Q).</p>
+
+                    <div class="mt-4 rounded-xl border border-fuchsia-400/20 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold text-fuchsia-300">Cara membentuk sinyal QAM</p>
+                        <p class="mt-2 text-sm text-slate-200">QAM membentuk sinyal dari penjumlahan dua carrier: komponen I dan komponen Q. Keduanya memiliki frekuensi yang sama, tetapi berbeda fase 90&#x00B0;. Nilai I mengatur besar komponen pada acuan cosinus, sedangkan nilai Q mengatur besar komponen pada acuan sinus yang bergeser 90&#x00B0;.</p>
+                        <div class="my-3 overflow-x-auto rounded-lg bg-[#070416] p-3 text-center">
+                            <p class="font-mono-code text-sm text-white">s(t) = I - cos(2&#x03C0;f<tspan></tspan><sub>c</sub>t) - Q - sin(2&#x03C0;f<tspan></tspan><sub>c</sub>t)</p>
+                            <p class="mt-1 text-[10px] text-slate-400">Salah satu konvensi penulisan sinyal passband QAM; tanda dapat berbeda sesuai definisi fase.</p>
+                        </div>
+                        <p class="text-sm text-slate-300">Dengan memilih pasangan nilai (I, Q), pemancar menghasilkan satu simbol. Perubahan pasangan nilai ini dapat mengubah amplitudo resultan sekaligus fase resultan sinyal.</p>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-fuchsia-400/20 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold text-fuchsia-300">Apa arti angka pada nama QAM?</p>
+                        <p class="mt-2 text-sm text-slate-200">Angka M menunjukkan jumlah titik atau keadaan simbol pada konstelasi. Secara umum, jumlah bit per simbol adalah <b class="text-white">k = log2(M)</b>, jika M merupakan pangkat dua.</p>
+                        <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            <div class="rounded-lg bg-slate-800 p-3 text-center"><b class="block text-white">4-QAM</b><span class="text-xs text-slate-300">2 bit/simbol</span></div>
+                            <div class="rounded-lg bg-slate-800 p-3 text-center"><b class="block text-white">16-QAM</b><span class="text-xs text-slate-300">4 bit/simbol</span></div>
+                            <div class="rounded-lg bg-slate-800 p-3 text-center"><b class="block text-white">64-QAM</b><span class="text-xs text-slate-300">6 bit/simbol</span></div>
+                            <div class="rounded-lg bg-slate-800 p-3 text-center"><b class="block text-white">256-QAM</b><span class="text-xs text-slate-300">8 bit/simbol</span></div>
+                        </div>
+                        <p class="mt-3 text-sm text-slate-300">Semakin besar M, semakin banyak bit yang dapat dibawa oleh satu simbol. Namun, titik-titik konstelasi menjadi lebih rapat jika daya rata-rata dan area konstelasi dibatasi, sehingga penerima lebih mudah keliru saat sinyal terkena noise.</p>
+                    </div>
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-fuchsia-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-fuchsia-300">Contoh pengelompokan bit 16-QAM</p>
+                            <p class="mt-2 text-sm text-slate-200">16-QAM memiliki 16 titik, sehingga empat bit dapat dipetakan ke satu titik. Contoh aliran bit <b class="text-white">11001010</b> dikelompokkan menjadi <b class="text-white">1100 | 1010</b>, yaitu dua simbol. Setiap kelompok empat bit menentukan satu pasangan koordinat I dan Q sesuai tabel pemetaan.</p>
+                        </div>
+                        <div class="rounded-xl border border-fuchsia-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-amber-300">Kelebihan dan kompromi</p>
+                            <p class="mt-2 text-sm text-slate-200">QAM dapat meningkatkan efisiensi spektrum karena beberapa bit dikirim dalam satu simbol. Sebagai komprominya, kualitas sinyal, linearitas penguat, sinkronisasi, dan rasio signal-to-noise (SNR) perlu dijaga agar simbol dapat dibedakan dengan benar.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-fuchsia-400/20 bg-[#0c0627] p-3 sm:p-5">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-fuchsia-300">Contoh Diagram Konstelasi 16-QAM</p>
+                        <svg viewBox="0 0 500 300" role="img" aria-label="Diagram konstelasi 16-QAM dengan empat tingkat amplitudo I dan empat tingkat Q" class="w-full">
+                            <defs><pattern id="qam-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#334155" stroke-width="1"/></pattern></defs>
+                            <rect x="35" y="15" width="430" height="250" fill="url(#qam-grid)"/>
+                            <path d="M45 140H455 M250 255V25" stroke="#94a3b8" stroke-width="1.5"/>
+                            <path d="M455 140l-8-4v8z M250 25l-4 8h8z" fill="#94a3b8"/>
+                            <text x="462" y="144" fill="#7dd3fc" font-size="13">I</text><text x="260" y="25" fill="#fbbf24" font-size="13">Q</text>
+                            <g fill="#e879f9" stroke="#f5d0fe" stroke-width="1.5">
+                                <circle cx="130" cy="55" r="6"/><circle cx="210" cy="55" r="6"/><circle cx="290" cy="55" r="6"/><circle cx="370" cy="55" r="6"/>
+                                <circle cx="130" cy="115" r="6"/><circle cx="210" cy="115" r="6"/><circle cx="290" cy="115" r="6"/><circle cx="370" cy="115" r="6"/>
+                                <circle cx="130" cy="175" r="6"/><circle cx="210" cy="175" r="6"/><circle cx="290" cy="175" r="6"/><circle cx="370" cy="175" r="6"/>
+                                <circle cx="130" cy="235" r="6"/><circle cx="210" cy="235" r="6"/><circle cx="290" cy="235" r="6"/><circle cx="370" cy="235" r="6"/>
+                            </g>
+                            <g fill="#94a3b8" font-size="11">
+                                <text x="130" y="282" text-anchor="middle">-3</text><text x="210" y="282" text-anchor="middle">-1</text><text x="290" y="282" text-anchor="middle">+1</text><text x="370" y="282" text-anchor="middle">+3</text>
+                                <text x="15" y="59">+3</text><text x="15" y="119">+1</text><text x="15" y="179">-1</text><text x="15" y="239">-3</text>
+                            </g>
+                        </svg>
+                        <p class="mt-1 text-center text-[11px] text-slate-400">16 titik (4 x 4). Setiap simbol mewakili 4 bit informasi.</p>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-fuchsia-400/20 bg-[#0c0627] p-3 sm:p-5">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-fuchsia-300">Bentuk Gelombang 16-QAM</p>
+                        <p class="mb-3 text-sm leading-relaxed text-slate-200">Pada 16-QAM, nilai komponen I dan Q berubah untuk setiap simbol. Kombinasi keduanya menentukan amplitudo resultan sekaligus fase gelombang. Karena itu, bentuk gelombang tidak hanya berganti fase: <b class="text-white">tinggi-rendah amplitudonya juga dapat berubah</b>.</p>
+                        <svg viewBox="0 0 760 205" role="img" aria-label="Bentuk gelombang 16-QAM dengan empat simbol contoh yang menunjukkan perubahan amplitudo dan fase" class="w-full">
+<rect x="36" y="30" width="688" height="125" rx="8" fill="#08051d" stroke="#24324a"/>
+<path d="M36 112H724" stroke="#64748b" stroke-width="1.2"/>
+<text x="20" y="116" fill="#94a3b8" font-size="10">0</text>
+<text x="728" y="116" fill="#94a3b8" font-size="11">t</text>
+<path d="M54 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M220 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M386 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M552 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<path d="M718 30V155" stroke="#475569" stroke-dasharray="4 5" stroke-width="1"/>
+<text x="137.0" y="19" text-anchor="middle" fill="#f5d0fe" font-size="10" font-family="monospace">I=+1, Q=+1</text>
+<text x="303.0" y="19" text-anchor="middle" fill="#f5d0fe" font-size="10" font-family="monospace">I=+3, Q=+1</text>
+<text x="469.0" y="19" text-anchor="middle" fill="#f5d0fe" font-size="10" font-family="monospace">I=-3, Q=-3</text>
+<text x="635.0" y="19" text-anchor="middle" fill="#f5d0fe" font-size="10" font-family="monospace">I=+1, Q=-3</text>
+<polyline points="54.0,101.9 56.1,104.0 58.1,106.5 60.2,109.2 62.3,112.0 64.4,114.8 66.5,117.5 68.5,120.0 70.6,122.1 72.7,123.9 74.8,125.2 76.8,126.1 78.9,126.3 81.0,126.1 83.0,125.2 85.1,123.9 87.2,122.1 89.3,120.0 91.3,117.5 93.4,114.8 95.5,112.0 97.6,109.2 99.7,106.5 101.7,104.0 103.8,101.9 105.9,100.1 108.0,98.8 110.0,97.9 112.1,97.7 114.2,97.9 116.2,98.8 118.3,100.1 120.4,101.9 122.5,104.0 124.5,106.5 126.6,109.2 128.7,112.0 130.8,114.8 132.8,117.5 134.9,120.0 137.0,122.1 139.1,123.9 141.2,125.2 143.2,126.1 145.3,126.3 147.4,126.1 149.4,125.2 151.5,123.9 153.6,122.1 155.7,120.0 157.8,117.5 159.8,114.8 161.9,112.0 164.0,109.2 166.1,106.5 168.1,104.0 170.2,101.9 172.3,100.1 174.3,98.8 176.4,97.9 178.5,97.7 180.6,97.9 182.7,98.8 184.7,100.1 186.8,101.9 188.9,104.0 190.9,106.5 193.0,109.2 195.1,112.0 197.2,114.8 199.2,117.5 201.3,120.0 203.4,122.1 205.5,123.9 207.6,125.2 209.6,126.1 211.7,126.3 213.8,126.1 215.8,125.2 217.9,123.9 220.0,122.1 220.0,81.6 222.1,84.2 224.2,87.8 226.2,92.3 228.3,97.7 230.4,103.5 232.4,109.7 234.5,116.0 236.6,122.1 238.7,127.9 240.8,133.0 242.8,137.3 244.9,140.7 247.0,142.9 249.1,144.0 251.1,143.8 253.2,142.4 255.3,139.8 257.4,136.2 259.4,131.7 261.5,126.3 263.6,120.5 265.6,114.3 267.7,108.0 269.8,101.9 271.9,96.1 273.9,91.0 276.0,86.7 278.1,83.3 280.2,81.1 282.2,80.0 284.3,80.2 286.4,81.6 288.5,84.2 290.6,87.8 292.6,92.3 294.7,97.7 296.8,103.5 298.9,109.7 300.9,116.0 303.0,122.1 305.1,127.9 307.1,133.0 309.2,137.3 311.3,140.7 313.4,142.9 315.4,144.0 317.5,143.8 319.6,142.4 321.7,139.8 323.8,136.2 325.8,131.7 327.9,126.3 330.0,120.5 332.1,114.3 334.1,108.0 336.2,101.9 338.3,96.1 340.4,91.0 342.4,86.7 344.5,83.3 346.6,81.1 348.6,80.0 350.7,80.2 352.8,81.6 354.9,84.2 356.9,87.8 359.0,92.3 361.1,97.7 363.2,103.5 365.2,109.7 367.3,116.0 369.4,122.1 371.5,127.9 373.6,133.0 375.6,137.3 377.7,140.7 379.8,142.9 381.9,144.0 383.9,143.8 386.0,142.4 386.0,142.4 388.1,135.9 390.1,128.5 392.2,120.4 394.3,112.0 396.4,103.6 398.4,95.5 400.5,88.1 402.6,81.6 404.7,76.2 406.8,72.3 408.8,69.8 410.9,69.0 413.0,69.8 415.1,72.3 417.1,76.2 419.2,81.6 421.3,88.1 423.4,95.5 425.4,103.6 427.5,112.0 429.6,120.4 431.6,128.5 433.7,135.9 435.8,142.4 437.9,147.8 439.9,151.7 442.0,154.2 444.1,155.0 446.2,154.2 448.2,151.7 450.3,147.8 452.4,142.4 454.5,135.9 456.6,128.5 458.6,120.4 460.7,112.0 462.8,103.6 464.9,95.5 466.9,88.1 469.0,81.6 471.1,76.2 473.1,72.3 475.2,69.8 477.3,69.0 479.4,69.8 481.4,72.3 483.5,76.2 485.6,81.6 487.7,88.1 489.8,95.5 491.8,103.6 493.9,112.0 496.0,120.4 498.1,128.5 500.1,135.9 502.2,142.4 504.3,147.8 506.4,151.7 508.4,154.2 510.5,155.0 512.6,154.2 514.6,151.7 516.7,147.8 518.8,142.4 520.9,135.9 523.0,128.5 525.0,120.4 527.1,112.0 529.2,103.6 531.2,95.5 533.3,88.1 535.4,81.6 537.5,76.2 539.5,72.3 541.6,69.8 543.7,69.0 545.8,69.8 547.9,72.3 549.9,76.2 552.0,81.6 552.0,101.9 554.1,96.1 556.1,91.0 558.2,86.7 560.3,83.3 562.4,81.1 564.5,80.0 566.5,80.2 568.6,81.6 570.7,84.2 572.8,87.8 574.8,92.3 576.9,97.7 579.0,103.5 581.0,109.7 583.1,116.0 585.2,122.1 587.3,127.9 589.4,133.0 591.4,137.3 593.5,140.7 595.6,142.9 597.6,144.0 599.7,143.8 601.8,142.4 603.9,139.8 606.0,136.2 608.0,131.7 610.1,126.3 612.2,120.5 614.2,114.3 616.3,108.0 618.4,101.9 620.5,96.1 622.5,91.0 624.6,86.7 626.7,83.3 628.8,81.1 630.9,80.0 632.9,80.2 635.0,81.6 637.1,84.2 639.1,87.8 641.2,92.3 643.3,97.7 645.4,103.5 647.5,109.7 649.5,116.0 651.6,122.1 653.7,127.9 655.8,133.0 657.8,137.3 659.9,140.7 662.0,142.9 664.0,144.0 666.1,143.8 668.2,142.4 670.3,139.8 672.4,136.2 674.4,131.7 676.5,126.3 678.6,120.5 680.6,114.3 682.7,108.0 684.8,101.9 686.9,96.1 689.0,91.0 691.0,86.7 693.1,83.3 695.2,81.1 697.2,80.0 699.3,80.2 701.4,81.6 703.5,84.2 705.5,87.8 707.6,92.3 709.7,97.7 711.8,103.5 713.9,109.7 715.9,116.0 718.0,122.1" fill="none" stroke="#e879f9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M54.0,97.7 L220.0,97.7 L220.0,79.9 L386.0,79.9 L386.0,69.0 L552.0,69.0 L552.0,79.9 L718.0,79.9" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 5" opacity=".95"/>
+<path d="M54.0,126.3 L220.0,126.3 L220.0,144.1 L386.0,144.1 L386.0,155.0 L552.0,155.0 L552.0,144.1 L718.0,144.1" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 5" opacity=".95"/>
+<text x="390" y="184" text-anchor="middle" fill="#94a3b8" font-size="10">Waktu &#x2192; empat simbol contoh (tiap simbol membawa 4 bit)</text>
+</svg>
+                        <div class="mt-3 rounded-lg border border-fuchsia-400/20 bg-slate-950/70 p-3">
+                            <p class="font-mono-code text-sm text-fuchsia-200">s(t) = I<sub>k</sub> cos(2&#x03C0;f<sub>c</sub>t) - Q<sub>k</sub> sin(2&#x03C0;f<sub>c</sub>t)</p>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-300">I<sub>k</sub> dan Q<sub>k</sub> adalah koordinat simbol ke-k. Garis gelombang magenta adalah sinyal passband hasil gabungan I dan Q; garis putus-putus kuning menunjukkan envelope amplitudo yang berubah untuk contoh simbol yang dipilih.</p>
+                        </div>
+                        <p class="mt-2 text-[11px] leading-relaxed text-slate-400">Empat pasangan I/Q pada grafik merupakan contoh titik dari konstelasi 16-QAM, bukan seluruh 16 simbol. Pemetaan bit ke titik dapat berbeda menurut konvensi, misalnya Gray mapping. Transisi aktual juga dipengaruhi pulse shaping.</p>
+                    </div>
+
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-fuchsia-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-sky-300">Komponen I &#x2014; In-Phase</p>
+                            <p class="mt-2 text-sm text-slate-200">Komponen yang berada pada acuan fase cosinus. Pada simulasi, I dibaca sebagai sumbu horizontal.</p>
+                        </div>
+                        <div class="rounded-xl border border-fuchsia-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-amber-300">Komponen Q &#x2014; Quadrature</p>
+                            <p class="mt-2 text-sm text-slate-200">Komponen yang berbeda fase 90&#x00B0; dari I. Pada simulasi, Q dibaca sebagai sumbu vertikal pada diagram konstelasi.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-fuchsia-400/20 bg-slate-950/70 p-4">
+                        <p class="font-mono-code text-xs text-fuchsia-300">KAPASITAS SIMBOL</p>
+                        <p class="mt-2 text-sm text-slate-200">Untuk M keadaan simbol, jumlah bit per simbol adalah log2(M). Contohnya, 16-QAM memiliki 16 keadaan sehingga membawa log2(16) = <b class="text-white">4 bit per simbol</b>.</p>
+                    </div>
+                </article>
+
+                <article class="hud-glass rounded-2xl p-5 sm:p-6">
+                    <span class="font-mono-code text-xs font-bold text-amber-300">03 - CONSTELLATION DIAGRAM</span>
+                    <h2 class="mt-1 text-xl font-extrabold text-white">Diagram Konstelasi</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">Diagram konstelasi adalah representasi simbol modulasi pada bidang I-Q. Setiap titik mewakili satu simbol. Posisi titik menunjukkan nilai komponen I dan Q; jarak titik dari pusat berkaitan dengan amplitudo, sedangkan sudutnya menunjukkan fase.</p>
+
+                    <div class="mt-4 rounded-xl border border-amber-400/20 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold text-amber-300">Membaca koordinat dan posisi titik</p>
+                        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-200">
+                            <li>Perhatikan sumbu horizontal sebagai nilai I.</li>
+                            <li>Perhatikan sumbu vertikal sebagai nilai Q.</li>
+                            <li>Ambil satu titik dan baca koordinatnya sebagai pasangan (I, Q).</li>
+                            <li>Jarak titik dari pusat (origin) menunjukkan amplitudo relatif resultan, sedangkan arah sudutnya menunjukkan fase.</li>
+                        </ol>
+                        <p class="mt-3 text-sm text-slate-300">Secara geometris, amplitudo relatif dapat dihitung dengan sqrt(I^2 + Q^2), sedangkan sudut fase dapat ditentukan dari atan2(Q, I). Ini menjelaskan mengapa posisi titik pada bidang I-Q dapat merepresentasikan amplitudo dan fase sekaligus.</p>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-amber-400/20 bg-slate-950/70 p-4">
+                        <p class="text-xs font-bold text-amber-300">Mengapa titik yang diterima bisa bergeser?</p>
+                        <p class="mt-2 text-sm text-slate-200">Dalam komunikasi nyata, sinyal dapat mengalami noise, interferensi, fading, atau distorsi. Akibatnya, titik yang diterima tidak selalu tepat berada pada posisi ideal. Titik terima dapat muncul sebagai posisi lain di sekitar titik simbol yang dikirim.</p>
+                        <p class="mt-2 text-sm text-slate-300">Penerima umumnya membandingkan titik terima dengan titik-titik simbol yang mungkin, lalu memilih titik terdekat (nearest-neighbor decision) sebagai perkiraan simbol yang dikirim. Jika gangguan membuat titik terima melewati batas keputusan dan lebih dekat ke titik lain, simbol dapat salah dideteksi.</p>
+                    </div>
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl border border-amber-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-emerald-300">SNR tinggi</p>
+                            <p class="mt-2 text-sm text-slate-200">Gangguan relatif kecil dibanding daya sinyal. Titik terima cenderung berkumpul dekat posisi ideal sehingga keputusan simbol lebih andal.</p>
+                        </div>
+                        <div class="rounded-xl border border-amber-400/20 bg-slate-950/70 p-4">
+                            <p class="text-xs font-bold text-rose-300">SNR rendah</p>
+                            <p class="mt-2 text-sm text-slate-200">Gangguan relatif lebih besar. Sebaran titik terima melebar dan peluang salah memilih simbol meningkat.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-slate-700 bg-[#0c0627] p-3 sm:p-5">
+                        <svg viewBox="0 0 520 300" role="img" aria-label="Diagram konstelasi 16-QAM dengan 16 titik pada empat tingkat I dan Q" class="w-full">
+                            <defs><pattern id="const-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="1"/></pattern></defs>
+                            <rect x="45" y="15" width="440" height="260" fill="url(#const-grid)"/>
+                            <path d="M55 145 H475 M265 265 V25" stroke="#94a3b8" stroke-width="1.5"/>
+                            <path d="M475 145 l-8 -4 v8z M265 25 l-4 8 h8z" fill="#94a3b8"/>
+                            <text x="480" y="150" fill="#7dd3fc" font-size="12">I</text><text x="275" y="25" fill="#fbbf24" font-size="12">Q</text>
+                            <g fill="#e879f9" stroke="#f5d0fe" stroke-width="1.5">
+                                <circle cx="145" cy="55" r="6"/><circle cx="225" cy="55" r="6"/><circle cx="305" cy="55" r="6"/><circle cx="385" cy="55" r="6"/>
+                                <circle cx="145" cy="115" r="6"/><circle cx="225" cy="115" r="6"/><circle cx="305" cy="115" r="6"/><circle cx="385" cy="115" r="6"/>
+                                <circle cx="145" cy="175" r="6"/><circle cx="225" cy="175" r="6"/><circle cx="305" cy="175" r="6"/><circle cx="385" cy="175" r="6"/>
+                                <circle cx="145" cy="235" r="6"/><circle cx="225" cy="235" r="6"/><circle cx="305" cy="235" r="6"/><circle cx="385" cy="235" r="6"/>
+                            </g>
+                            <text x="145" y="292" text-anchor="middle" fill="#94a3b8" font-size="11">-3</text><text x="225" y="292" text-anchor="middle" fill="#94a3b8" font-size="11">-1</text><text x="305" y="292" text-anchor="middle" fill="#94a3b8" font-size="11">+1</text><text x="385" y="292" text-anchor="middle" fill="#94a3b8" font-size="11">+3</text>
+                            <text x="25" y="59" fill="#94a3b8" font-size="11">+3</text><text x="25" y="119" fill="#94a3b8" font-size="11">+1</text><text x="25" y="179" fill="#94a3b8" font-size="11">-1</text><text x="25" y="239" fill="#94a3b8" font-size="11">-3</text>
+                        </svg>
+                        <p class="mt-1 text-center text-[11px] text-slate-400">Ilustrasi 16-QAM: 4 tingkat I x 4 tingkat Q = 16 titik simbol.</p>
+                    </div>
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl bg-slate-950/70 p-4"><p class="text-xs font-bold text-sky-300">Cara membaca</p><p class="mt-2 text-sm text-slate-200">Sumbu mendatar menunjukkan I, sedangkan sumbu tegak menunjukkan Q. Pilih satu titik, lalu baca pasangan koordinatnya.</p></div>
+                        <div class="rounded-xl bg-slate-950/70 p-4"><p class="text-xs font-bold text-amber-300">Gray Code pada game</p><p class="mt-2 text-sm text-slate-200">Simulasi menggunakan urutan 00 -> 01 -> 11 -> 10 pada masing-masing sumbu. Titik yang bertetangga hanya berbeda satu bit.</p></div>
+                    </div>
+                </article>
+            </div>
+
+            <article class="hud-glass mt-5 rounded-2xl p-5 sm:p-6">
+                <span class="font-mono-code text-xs font-bold text-emerald-300">04 - COMPARISON & SUMMARY</span>
+                <h2 class="mt-1 text-xl font-extrabold text-white">Perbandingan QPSK dan 16-QAM</h2>
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full min-w-[520px] border-collapse text-left text-sm">
+                        <thead><tr class="border-b border-slate-600 text-slate-300"><th class="p-3">Aspek</th><th class="p-3">QPSK</th><th class="p-3">16-QAM</th></tr></thead>
+                        <tbody class="text-slate-200">
+                            <tr class="border-b border-slate-800"><td class="p-3 font-semibold">Jumlah simbol</td><td class="p-3">4</td><td class="p-3">16</td></tr>
+                            <tr class="border-b border-slate-800"><td class="p-3 font-semibold">Bit per simbol</td><td class="p-3">2</td><td class="p-3">4</td></tr>
+                            <tr class="border-b border-slate-800"><td class="p-3 font-semibold">Karakteristik</td><td class="p-3">Informasi terutama melalui fase</td><td class="p-3">Informasi melalui kombinasi I dan Q</td></tr>
+                            <tr class="border-b border-slate-800"><td class="p-3 font-semibold">Kepadatan titik</td><td class="p-3">Lebih renggang</td><td class="p-3">Lebih banyak titik dalam bidang</td></tr>
+                            <tr><td class="p-3 font-semibold">Sensitivitas noise</td><td class="p-3">Umumnya lebih toleran pada kondisi daya/SNR sebanding</td><td class="p-3">Lebih sensitif karena jarak antartitik lebih rapat</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-3 text-xs leading-relaxed text-slate-400">Perbandingan ini bersifat konseptual. Kinerja aktual juga dipengaruhi oleh pengkodean, daya, bandwidth, kanal, implementasi penerima, dan target BER.</p>
+                <div class="mt-5 rounded-xl border border-slate-700 bg-slate-950/70 p-4">
+                    <p class="text-xs font-bold text-emerald-300">Contoh hitung singkat</p>
+                    <p class="mt-2 text-sm text-slate-200">Jika pemancar mengirim 1.000 simbol per detik:</p>
+                    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-200">
+                        <li>QPSK: 1.000 x 2 = <b class="text-white">2.000 bit/detik</b>.</li>
+                        <li>16-QAM: 1.000 x 4 = <b class="text-white">4.000 bit/detik</b>.</li>
+                    </ul>
+                    <p class="mt-2 text-sm text-slate-300">Dengan symbol rate yang sama, 16-QAM secara ideal membawa dua kali bit dibanding QPSK. Akan tetapi, 16-QAM membutuhkan kondisi kanal yang lebih baik agar tingkat kesalahan tetap rendah.</p>
+                </div>
+                <div class="mt-5">
+                    <p class="text-xs font-bold text-emerald-300">Glosarium</p>
+                    <dl class="mt-2 grid gap-2 sm:grid-cols-2 text-sm">
+                        <div class="rounded-lg bg-slate-900 p-3"><dt class="font-bold text-white">Carrier</dt><dd class="mt-1 text-slate-300">Gelombang pembawa yang dimodulasi.</dd></div>
+                        <div class="rounded-lg bg-slate-900 p-3"><dt class="font-bold text-white">Symbol</dt><dd class="mt-1 text-slate-300">Satu keadaan sinyal yang mewakili kelompok bit.</dd></div>
+                        <div class="rounded-lg bg-slate-900 p-3"><dt class="font-bold text-white">Constellation</dt><dd class="mt-1 text-slate-300">Peta posisi simbol pada bidang I-Q.</dd></div>
+                        <div class="rounded-lg bg-slate-900 p-3"><dt class="font-bold text-white">SNR</dt><dd class="mt-1 text-slate-300">Perbandingan daya sinyal terhadap daya noise.</dd></div>
+                        <div class="rounded-lg bg-slate-900 p-3"><dt class="font-bold text-white">BER</dt><dd class="mt-1 text-slate-300">Bit Error Rate, rasio bit yang diterima salah terhadap total bit yang diamati.</dd></div>
+                        <div class="rounded-lg bg-slate-900 p-3"><dt class="font-bold text-white">Gray mapping</dt><dd class="mt-1 text-slate-300">Pemetaan label bit agar simbol bertetangga berbeda satu bit.</dd></div>
+                    </dl>
+                </div>
+            </article>
+            <div class="mt-7 flex flex-col items-center rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-5 text-center">
+                <p class="font-bold text-white">Sudah memahami konsep dasarnya?</p>
+                <p class="mt-1 text-sm text-violet-200">Lanjutkan dengan misi interaktif 16-QAM.</p>
+                <button onclick="enterGame()" class="mt-4 rounded-xl bg-gradient-to-r from-fuchsia-400 to-amber-300 px-6 py-3 text-sm font-extrabold text-slate-950 hover:brightness-110">Masuk Game -></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         CANVAS 3D FULLSCREEN (THREE.JS SCENE)
+    ========================================================================== -->
+    <div id="three-container" class="fixed inset-0 z-0 cursor-grab active:cursor-grabbing"></div>
+
+    <!-- =========================================================================
+         TOP BAR HUD: JUDUL, SKOR, KAMERA PRESET & MODE PANITIA
+    ========================================================================== -->
+    <header class="fixed top-2.5 left-2.5 right-2.5 z-20 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand & Skor -->
+        <div class="hud-glass rounded-2xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
+            <div class="brand-badge w-9 h-9 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/60 flex items-center justify-center text-lg shrink-0">
+                &#x1F680;
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold text-white leading-tight">
+                    Relay <span class="text-fuchsia-300">Galaksi 16-QAM</span>
+                </h1>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 font-mono-code">
+                    Seret 360 deg - Zoom - Klik titik sinyal
+                </p>
+            </div>
+
+            <!-- Skor & Combo -->
+            <div class="hidden sm:flex items-center gap-2 pl-3 ml-1 border-l border-slate-700/80 font-mono-code">
+                <div class="text-center px-2">
+                    <span class="text-[9px] uppercase text-slate-400 block">Skor</span>
+                    <span id="hud-score" class="text-sm font-extrabold text-emerald-400">0</span>
+                </div>
+                <div class="text-center px-2">
+                    <span class="text-[9px] uppercase text-slate-400 block">Combo</span>
+                    <span id="hud-combo" class="text-sm font-extrabold text-amber-400">0x</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kamera Presets & Kontrol Panitia -->
+        <div class="hud-glass rounded-2xl p-1.5 pointer-events-auto flex flex-wrap items-center gap-1.5 ml-auto">
+            <!-- Preset Sudut Kamera 3D -->
+            <div class="flex items-center bg-slate-950/90 rounded-xl p-1 border border-slate-800 text-[11px] font-bold">
+                <button onclick="setCameraPreset('iso')" id="cam-iso" class="px-2.5 py-1 rounded-lg bg-fuchsia-400 text-slate-950 font-extrabold transition">
+                     Orbit 3D
+                </button>
+                <button onclick="setCameraPreset('top')" id="cam-top" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">
+                     Radar Atas
+                </button>
+                <button onclick="setCameraPreset('wave')" id="cam-wave" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">
+                    Sisi Gelombang
+                </button>
+            </div>
+
+            <!-- Tombol Briefing Kapten -->
+            <button onclick="toggleBriefingModal(true)" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-400/40 text-xs font-bold flex items-center gap-1 transition">
+                <span></span>
+                <span class="hidden md:inline">Briefing Kapten</span>
+            </button>
+
+            <!-- Kembali ke halaman utama -->
+            <button onclick="backToHome()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-xs font-bold flex items-center gap-1 transition" title="Kembali ke Halaman Utama">
+                <span>←</span>
+                <span class="hidden md:inline">Halaman Utama</span>
+            </button>
+
+            <!-- Toggle Mode Panitia (Kunci Jawaban 3D) -->
+            <button id="btn-mod-mode" onclick="toggleModeratorMode()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-bold flex items-center gap-1.5 transition">
+                <span id="mod-icon">&#x1F511;</span>
+                <span id="mod-text">Sandi Komandan</span>
+            </button>
+
+            <!-- Toggle Audio -->
+            <button id="btn-audio" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 text-xs font-bold transition" title="Efek Suara">&#x1F50A;</button>
+        </div>
+    </header>
+
+    <!-- =========================================================================
+         PANEL KIRI: TELEMETRI GELOMBANG 3D & VEKTOR AMPLITUDO-FASE
+    ========================================================================== -->
+    <aside id="telemetry-drawer" class="fixed bottom-2.5 left-2.5 z-20 w-[calc(100vw-20px)] sm:w-80 pointer-events-none">
+        <div class="hud-glass rounded-2xl p-3.5 pointer-events-auto">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-white">Telemetri Pesawat</span>
+                </div>
+                <button onclick="toggleTelemetryBody()" id="btn-toggle-telemetry" class="text-[11px] font-mono-code text-sky-400 hover:underline">
+                    Sembunyikan
+                </button>
+            </div>
+
+            <div id="telemetry-body" class="space-y-2.5">
+                <!-- Readout Koordinat, Amplitudo & Fase -->
+                <div class="grid grid-cols-3 gap-1.5 text-center font-mono-code">
+                    <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-400 block">Posisi (I, Q)</span>
+                        <span id="readout-iq" class="text-xs font-extrabold text-white">(+3, +3)</span>
+                    </div>
+                    <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-400 block">Amplitudo (A)</span>
+                        <span id="readout-amp" class="text-xs font-extrabold text-rose-400">4.24 V</span>
+                    </div>
+                    <div class="bg-slate-950/90 p-2 rounded-xl border border-slate-800">
+                        <span class="text-[9px] text-slate-400 block">Sudut Fase (theta)</span>
+                        <span id="readout-phase" class="text-xs font-extrabold text-amber-400">45.0 deg</span>
+                    </div>
+                </div>
+
+                <!-- Readout Baud Rate vs Bit Rate -->
+                <div class="bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800 flex items-center justify-between font-mono-code text-[11px]">
+                    <div>
+                        <span class="text-slate-400 block text-[9px]">KAPASITAS 16-QAM</span>
+                        <span class="text-emerald-300 font-bold">4 Bit / Simbol</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-slate-400 block text-[9px]">CONTOH LAJU</span>
+                        <span id="readout-rate" class="text-sky-300 font-bold">1 Baud = 4 bps</span>
+                    </div>
+                </div>
+
+                <!-- Legenda Proyeksi Dinding 3D -->
+                <div class="text-[10px] text-slate-300 bg-slate-900/90 p-2 rounded-xl border border-slate-800/90 leading-relaxed">
+                    <span class="text-emerald-300 font-bold"> Berkas Sinyal Teal:</span> Gelombang 3D <span class="font-mono-code">s(t)</span> meluncur ke angkasa.<br>
+                    <span class="text-sky-400 font-bold">Panel Belakang:</span> Proyeksi komponen <span class="font-mono-code">I - cos(&#x03C9;t)</span>.<br>
+                    <span class="text-amber-400 font-bold">Panel Samping:</span> Proyeksi komponen <span class="font-mono-code">-Q - sin(&#x03C9;t)</span>.
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =========================================================================
+         PANEL KANAN: KONTROL 4 MODE MISI INTERAKTIF
+    ========================================================================== -->
+    <aside class="fixed bottom-2.5 right-2.5 sm:top-20 sm:bottom-auto z-20 w-[calc(100vw-20px)] sm:w-96 pointer-events-none">
+        <div class="hud-glass rounded-2xl p-3.5 sm:p-4 pointer-events-auto max-h-[54vh] sm:max-h-[calc(100vh-100px)] overflow-y-auto">
+            <!-- Tab 4 Mode Permainan -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800 mb-3 text-[10px] sm:text-[11px] font-bold">
+                <button onclick="switchGameMode('modulator')" id="tab-modulator" class="py-1.5 px-1 rounded-lg bg-fuchsia-400 text-slate-950 font-extrabold transition">
+                    1. Pemancar
+                </button>
+                <button onclick="switchGameMode('demodulator')" id="tab-demodulator" class="py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition">
+                    2. Penerima
+                </button>
+                <button onclick="switchGameMode('relay')" id="tab-relay" class="py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition">
+                    3. Estafet 12b
+                </button>
+                <button onclick="switchGameMode('noise')" id="tab-noise" class="py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition">
+                    4. Badai
+                </button>
+            </div>
+
+            <!-- Header Mode Aktif + Tombol Misi Baru -->
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span id="mode-title" class="text-xs sm:text-sm font-extrabold text-white">Misi 1: Pemancar (Bit -> Posisi Satelit)</span>
+                <button onclick="newChallenge()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] font-bold shrink-0 transition">
+                     Misi Baru
+                </button>
+            </div>
+
+            <!-- Workspace Dinamis Mode -->
+            <div id="mission-body" class="space-y-3"></div>
+
+            <!-- Feedback Banner -->
+            <div id="mission-feedback" class="hidden mt-3 p-3 rounded-xl border text-xs leading-relaxed"></div>
+        </div>
+    </aside>
+
+    <!-- =========================================================================
+         MODAL BRIEFING 30 DETIK (ATURAN PAPAN POLOS & PEMANASAN GELOMBANG)
+    ========================================================================== -->
+    <div id="briefing-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="hud-glass max-w-3xl w-full rounded-3xl p-5 sm:p-6 border border-sky-400/40 shadow-2xl my-auto">
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+                <div>
+                    <span class="font-mono-code text-[11px] font-bold uppercase px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                        Briefing Kapten
+                    </span>
+                    <h2 class="text-lg sm:text-2xl font-extrabold text-white mt-1">
+                        Peta Konstelasi &amp; Berkas Sinyal 3D
+                    </h2>
+                    <p class="text-xs text-violet-200 mt-1">Kamu operator <b class="text-amber-300">Landasan Peluncuran Orion</b>. Pesan darurat untuk koloni Mars harus dikirim lewat 16 bintang konstelasi tanpa satu bit pun rusak. Setiap jawaban benar meluncurkan roket pembawa pesan. Pelajari peta konstelasinya dulu, lalu hitung mundur!</p>
+                </div>
+                <button onclick="toggleBriefingModal(false)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">
+                    
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+                <!-- Kiri: Pemanasan ASK, FSK, PSK, QPSK, 16-QAM -->
+                <div class="bg-slate-950/90 rounded-2xl p-4 border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-mono-code uppercase text-sky-400 font-bold">1. Evolusi Modulasi Digital</span>
+                        <h3 class="text-sm font-extrabold text-white mt-0.5">ASK &bull; FSK &bull; PSK &bull; QPSK &bull; 16-QAM</h3>
+
+                        <div class="grid grid-cols-5 gap-1 my-2.5 font-mono-code text-[11px]">
+                            <button onclick="setWarmupDemo('ASK')" id="wu-ASK" class="py-1.5 rounded-lg bg-fuchsia-400 text-slate-950 font-extrabold">ASK</button>
+                            <button onclick="setWarmupDemo('FSK')" id="wu-FSK" class="py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold">FSK</button>
+                            <button onclick="setWarmupDemo('PSK')" id="wu-PSK" class="py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold">PSK</button>
+                            <button onclick="setWarmupDemo('QPSK')" id="wu-QPSK" class="py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold">QPSK</button>
+                            <button onclick="setWarmupDemo('QAM')" id="wu-QAM" class="py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold">16QAM</button>
+                        </div>
+
+                        <div class="h-24 rounded-xl osc-bg border border-slate-800 overflow-hidden">
+                            <canvas id="warmupCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+
+                    <p id="warmup-desc" class="text-xs text-sky-200 mt-2.5 bg-sky-950/50 p-2.5 rounded-xl border border-sky-500/30">
+                        <b>ASK:</b> Bit <b>1</b> = gelombang tinggi, Bit <b>0</b> = gelombang rendah.
+                    </p>
+                </div>
+
+                <!-- Kanan: Jembatan Ingatan Gray Code Dek Polos -->
+                <div class="bg-slate-950/90 rounded-2xl p-4 border border-amber-500/30 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-mono-code uppercase text-amber-400 font-bold">2. Sandi Wajib Navigator</span>
+                        <h3 class="text-sm font-extrabold text-white mt-0.5">Urutan Gray Code Sumbu I &amp; Q</h3>
+
+                        <div class="mt-2.5 space-y-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30">
+                                <span class="font-bold text-sky-300 block"> Sumbu I (Kiri ke Kanan &bull; 2 Bit Depan):</span>
+                                <span class="font-mono-code text-sm font-extrabold text-white tracking-wider">00 &rarr; 01 &rarr; 11 &rarr; 10</span>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30">
+                                <span class="font-bold text-amber-300 block"> Sumbu Q (Bawah ke Atas &bull; 2 Bit Belakang):</span>
+                                <span class="font-mono-code text-sm font-extrabold text-white tracking-wider">00 &rarr; 01 &rarr; 11 &rarr; 10</span>
+                            </div>
+
+                            <div class="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-[11px]">
+                                Format 4-Bit: <span class="font-mono-code font-bold text-white">[I][I][Q][Q]</span>. Setiap geser 1 titik tetangga hanya berbeda <b>1 bit</b> (Gray Code).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 text-[11px] text-emerald-300 font-semibold">
+                         Putar peta konstelasi untuk melihat bagaimana titik 2D membentuk spiral gelombang 3D!
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="toggleBriefingModal(false)" class="w-full py-3 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-violet-400 to-amber-300 hover:brightness-110 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition">
+                 Luncurkan Misi!
+            </button>
+        </div>
+    </div>
+
+    <script src="16_qam_3d_holographic_mission_control.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
